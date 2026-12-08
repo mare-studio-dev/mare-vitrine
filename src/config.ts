@@ -59,10 +59,16 @@ export const config: VitrineConfig = {
       slug: 'confeitaria',
       nome: 'Confeitaria',
       modeloExemplo: {
-        nomeNegocio: 'Flor de Açúcar',
+        nomeNegocio: 'Brisa Doce',
         cor: '#B4436C',
         fundo: '#FFF6F7',
-        foto: { src: '/fotos/bolo.webp', alt: 'Bolo de festa decorado', largura: 1200, altura: 1500 },
+        foto: {
+          src: '/fotos/bolo.webp',
+          alt: 'Bolo de festa decorado',
+          largura: 1200,
+          altura: 1500,
+          srcset: '/fotos/bolo-600.webp 600w, /fotos/bolo-900.webp 900w, /fotos/bolo.webp 1200w',
+        },
         titulo: 'Bolos de festa sob encomenda',
         itens: [
           ['Bolo de morango (1 kg)', 'R$ 95'],
@@ -89,10 +95,16 @@ export const config: VitrineConfig = {
       slug: 'pousada',
       nome: 'Pousada',
       modeloExemplo: {
-        nomeNegocio: 'Pousada Maresia',
+        nomeNegocio: 'Pousada Lume do Mar',
         cor: '#1F7A8C',
         fundo: '#F2FAFA',
-        foto: { src: '/fotos/pousada.webp', alt: 'Quarto de pousada com vista', largura: 1200, altura: 1500 },
+        foto: {
+          src: '/fotos/pousada.webp',
+          alt: 'Quarto de pousada com vista',
+          largura: 1200,
+          altura: 1500,
+          srcset: '/fotos/pousada-600.webp 600w, /fotos/pousada-900.webp 900w, /fotos/pousada.webp 1200w',
+        },
         titulo: 'A 2 minutos da praia',
         itens: [
           ['Suíte casal', 'R$ 320'],
@@ -122,7 +134,13 @@ export const config: VitrineConfig = {
         nomeNegocio: 'Clínica Aurora',
         cor: '#7A5C99',
         fundo: '#F8F5FB',
-        foto: { src: '/fotos/estetica.webp', alt: 'Procedimento de cuidado com a pele', largura: 1200, altura: 1500 },
+        foto: {
+          src: '/fotos/estetica.webp',
+          alt: 'Procedimento de cuidado com a pele',
+          largura: 1200,
+          altura: 1500,
+          srcset: '/fotos/estetica-600.webp 600w, /fotos/estetica-900.webp 900w, /fotos/estetica.webp 1200w',
+        },
         titulo: 'Cuidado com a sua pele',
         itens: [
           ['Limpeza de pele', 'R$ 150'],
@@ -152,7 +170,13 @@ export const config: VitrineConfig = {
         nomeNegocio: 'Navalha 47',
         cor: '#1d1d1d',
         fundo: '#F5F3EF',
-        foto: { src: '/fotos/barbearia.webp', alt: 'Barbeiro fazendo um corte', largura: 1200, altura: 1500 },
+        foto: {
+          src: '/fotos/barbearia.webp',
+          alt: 'Barbeiro fazendo um corte',
+          largura: 1200,
+          altura: 1500,
+          srcset: '/fotos/barbearia-600.webp 600w, /fotos/barbearia-900.webp 900w, /fotos/barbearia.webp 1200w',
+        },
         titulo: 'Corte e barba sem fila',
         itens: [
           ['Corte masculino', 'R$ 45'],

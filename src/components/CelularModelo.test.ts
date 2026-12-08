@@ -22,10 +22,10 @@ describe('CelularModelo', () => {
     expect(w.emitted('ocupado')?.[0]).toEqual([true])
 
     await vi.advanceTimersByTimeAsync(679)
-    expect(w.text()).toContain('Flor de Açúcar')
+    expect(w.text()).toContain('Brisa Doce')
 
     await vi.advanceTimersByTimeAsync(1)
-    expect(w.text()).toContain('Pousada Maresia')
+    expect(w.text()).toContain('Pousada Lume do Mar')
     expect(w.get('.tide').classes()).not.toContain('cover')
 
     await vi.advanceTimersByTimeAsync(650)
@@ -38,7 +38,7 @@ describe('CelularModelo', () => {
     await vi.advanceTimersByTimeAsync(300)
     await w.setProps({ modelo: estetica })
     await vi.advanceTimersByTimeAsync(2000)
-    expect(w.text()).toContain('Pousada Maresia')
+    expect(w.text()).toContain('Pousada Lume do Mar')
     expect(w.text()).not.toContain('Clínica Aurora')
     expect(w.emitted('ocupado')?.filter(([v]) => v === true)).toHaveLength(1)
   })
@@ -46,7 +46,7 @@ describe('CelularModelo', () => {
   test('troca instantânea com reduced motion', async () => {
     const w = montar(true)
     await w.setProps({ modelo: pousada })
-    expect(w.text()).toContain('Pousada Maresia')
+    expect(w.text()).toContain('Pousada Lume do Mar')
     expect(w.get('.tide').classes()).not.toContain('cover')
     expect(w.emitted('ocupado')).toBeUndefined()
   })

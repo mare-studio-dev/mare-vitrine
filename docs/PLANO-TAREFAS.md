@@ -94,7 +94,7 @@
   - `nomes proibidos`: `JSON.stringify(config)` não contém `MetFlix`, `Artelie` nem `Brookiê`;
   - `componentes não importam o config`: lê `src/components/**/*.vue` com `import.meta.glob(..., { query: "?raw" })` e nenhum contém `config`.
 - [ ] **Passo 2:** `pnpm test`: FAIL (`config` não existe).
-- [ ] **Passo 3:** escrever `tipos.ts` e `config.ts` com **todos** os textos do protótipo v7 (hero, faixa de provas, modelos, planos, extras, painel, passos, equipe, casos, projetos, perguntas, chamada final, rodapé, cabeçalho, barra) e os textos de segmento do PLANO. Modelos de exemplo do protótipo: Flor de Açúcar `#B4436C/#FFF6F7`, Pousada Maresia `#1F7A8C/#F2FAFA`, Clínica Aurora `#7A5C99/#F8F5FB`, Navalha 47 `#1d1d1d/#F5F3EF`, com os itens e botões do v7. Rótulos de interface: "Modelo de exemplo", "Escolher o modelo do celular", "Maré Studio, início", "Chamar no WhatsApp", "Ver modelos".
+- [ ] **Passo 3:** escrever `tipos.ts` e `config.ts` com **todos** os textos do protótipo v7 (hero, faixa de provas, modelos, planos, extras, painel, passos, equipe, casos, projetos, perguntas, chamada final, rodapé, cabeçalho, barra) e os textos de segmento do PLANO. Modelos de exemplo do protótipo: Brisa Doce `#B4436C/#FFF6F7`, Pousada Lume do Mar `#1F7A8C/#F2FAFA`, Clínica Aurora `#7A5C99/#F8F5FB`, Navalha 47 `#1d1d1d/#F5F3EF`, com os itens e botões do v7. Rótulos de interface: "Modelo de exemplo", "Escolher o modelo do celular", "Maré Studio, início", "Chamar no WhatsApp", "Ver modelos".
 - [ ] **Passo 4:** `pnpm test` e `pnpm typecheck`: PASS.
 - [ ] **Passo 5:** commits `feat: define tipos do conteúdo da vitrine`, `feat: adiciona config com textos, preços e segmentos`.
 
@@ -164,7 +164,7 @@
 - [ ] **Passo 9: capturas.** Com `pnpm dev` rodando, `capturas.mjs` (Playwright, `channel: "msedge"`) fotografa 1280×800 e 390×844 nas rolagens 0, meio do efeito (p ≈ 0,5) e efeito completo (p = 1), mais 844×390 com p = 1, e mede:
   - `scrollWidth <= innerWidth` em todos os pontos;
   - em 1280, o retângulo do grupo de pílulas e o do celular não se cruzam e ambos ficam dentro do retângulo recortado da foto;
-  - clicar em "Pousada" com p = 1: aos 300 ms a `.tide` cobre, aos 1400 ms a tela mostra "Pousada Maresia"; um segundo clique aos 300 ms é ignorado;
+  - clicar em "Pousada" com p = 1: aos 300 ms a `.tide` cobre, aos 1400 ms a tela mostra "Pousada Lume do Mar"; um segundo clique aos 300 ms é ignorado;
   - com `reducedMotion: "reduce"`, a troca é imediata e a onda não tem animação (`getAnimations().length === 0`), e a foto continua recortada com p = 1;
   - Tab a partir do topo passa por logo → links → WhatsApp do cabeçalho → CTAs do hero, com outline visível.
 - [ ] **Passo 10:** commits `feat: adiciona composable da maré`, `feat: adiciona onda animada`, `feat: adiciona celular com troca de modelo pela maré`, `feat: adiciona seletor de segmento`, `feat: monta hero com foto que encolhe e celular subindo`, `feat: adiciona cabeçalho e barra fixa do WhatsApp`.

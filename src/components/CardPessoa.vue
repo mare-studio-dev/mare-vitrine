@@ -37,7 +37,7 @@ p {
   align-items: center;
   min-height: 44px;
   margin-top: 4px;
-  color: var(--color-mare);
+  color: var(--color-mare-texto);
   font-weight: 600;
   text-underline-offset: 3px;
 }

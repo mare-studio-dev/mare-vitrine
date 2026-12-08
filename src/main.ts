@@ -11,4 +11,7 @@ capturarOrigem(location.href)
 // Ponto único do analytics: passe aqui a função de envio da ferramenta escolhida.
 iniciarAnalytics()
 
-createApp(App).use(router).mount('#app')
+// Monta só com a rota resolvida. As páginas de modelos são carregadas sob demanda: montar
+// antes desenhava o rodapé no topo da tela e depois empurrava ele para baixo (CLS alto).
+const app = createApp(App).use(router)
+router.isReady().then(() => app.mount('#app'))

@@ -3,16 +3,21 @@ import type { Segmento } from '../tipos'
 import CelularModelo from './CelularModelo.vue'
 import PreviaVideo from './PreviaVideo.vue'
 
-defineProps<{
-  segmento: Segmento
-  rotuloExemplo: string
-  /** Texto do botão que leva o modelo ao celular do hero (home). */
-  verNoCelular?: string
-  /** Na página /modelos, o card leva à página do segmento. */
-  destino?: string
-  textoDestino?: string
-  textoAoVivo?: string
-}>()
+withDefaults(
+  defineProps<{
+    segmento: Segmento
+    rotuloExemplo: string
+    /** Texto do botão que leva o modelo ao celular do hero (home). */
+    verNoCelular?: string
+    /** Na página /modelos, o card leva à página do segmento. */
+    destino?: string
+    textoDestino?: string
+    textoAoVivo?: string
+    /** Nível do título: 3 na home (abaixo do h2 da seção), 2 em /modelos (logo abaixo do h1). */
+    nivelTitulo?: 2 | 3
+  }>(),
+  { nivelTitulo: 3 },
+)
 
 const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
 </script>
@@ -23,6 +28,8 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
       <img
         :src="segmento.modeloExemplo.foto.src"
         :alt="segmento.modeloExemplo.foto.alt"
+        :srcset="segmento.modeloExemplo.foto.srcset"
+        sizes="(max-width: 600px) 80vw, (max-width: 900px) 90vw, 450px"
         loading="lazy"
         decoding="async"
       />
@@ -31,7 +38,7 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
       <CelularModelo class="mini-celular" :modelo="segmento.modeloExemplo" :rotulo-exemplo="rotuloExemplo" tamanho="mini" />
     </div>
     <small>{{ segmento.nome }}</small>
-    <h3>{{ segmento.modeloExemplo.nomeNegocio }}</h3>
+    <component :is="`h${nivelTitulo}`" class="titulo-card">{{ segmento.modeloExemplo.nomeNegocio }}</component>
     <p>{{ segmento.modeloExemplo.descricao }}</p>
     <div class="acoes">
       <button v-if="verNoCelular" type="button" class="lnk" @click="emit('ver-no-celular', segmento.slug)">
@@ -46,6 +53,13 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
 </template>
 
 <style scoped>
+/* Mesmo desenho do h3 global, valendo também quando o título é h2 (em /modelos). */
+.titulo-card {
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 700;
+  max-width: none;
+}
+
 .mc {
   scroll-snap-align: start;
   display: grid;
@@ -90,7 +104,7 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
 }
 
 small {
-  color: var(--color-mare);
+  color: var(--color-mare-texto);
   font-weight: 600;
   font-size: 16px;
 }
@@ -106,7 +120,7 @@ small {
   border: 0;
   padding: 0;
   font: 600 18px var(--font-texto);
-  color: var(--color-mare);
+  color: var(--color-mare-texto);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
