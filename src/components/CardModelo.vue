@@ -28,6 +28,8 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
       <img
         :src="segmento.modeloExemplo.foto.src"
         :alt="segmento.modeloExemplo.foto.alt"
+        :srcset="segmento.modeloExemplo.foto.srcset"
+        sizes="(max-width: 600px) 80vw, (max-width: 900px) 90vw, 450px"
         loading="lazy"
         decoding="async"
       />

@@ -26,3 +26,10 @@ test('nível do título segue a página (h3 na home, h2 em /modelos)', () => {
   expect(lista.find('h2').text()).toBe('Pousada Maresia')
   expect(lista.find('h3').exists()).toBe(false)
 })
+
+test('foto do card oferece versões menores (srcset) quando o config tem', () => {
+  const img = mount(CardModelo, { props: { segmento, ...textos } }).get('.foto > img')
+  expect(img.attributes('srcset')).toBe(segmento.modeloExemplo.foto.srcset)
+  expect(img.attributes('srcset')).toContain('600w')
+  expect(img.attributes('sizes')).toBeTruthy()
+})
