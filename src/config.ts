@@ -59,7 +59,7 @@ export const config: VitrineConfig = {
       slug: 'confeitaria',
       nome: 'Confeitaria',
       modeloExemplo: {
-        nomeNegocio: 'Flor de Açúcar',
+        nomeNegocio: 'Brisa Doce',
         cor: '#B4436C',
         fundo: '#FFF6F7',
         foto: {
@@ -95,7 +95,7 @@ export const config: VitrineConfig = {
       slug: 'pousada',
       nome: 'Pousada',
       modeloExemplo: {
-        nomeNegocio: 'Pousada Maresia',
+        nomeNegocio: 'Pousada Lume do Mar',
         cor: '#1F7A8C',
         fundo: '#F2FAFA',
         foto: {
