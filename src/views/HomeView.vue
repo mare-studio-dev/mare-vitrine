@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import CarrosselModelos from '../components/CarrosselModelos.vue'
+import ChamadaFinal from '../components/ChamadaFinal.vue'
+import DemoPainel from '../components/DemoPainel.vue'
+import FaixaProvas from '../components/FaixaProvas.vue'
 import HeroMare from '../components/HeroMare.vue'
+import ListaPlanos from '../components/ListaPlanos.vue'
+import PassosComoFunciona from '../components/PassosComoFunciona.vue'
+import PerguntasFrequentes from '../components/PerguntasFrequentes.vue'
+import SecaoQuemFaz from '../components/SecaoQuemFaz.vue'
 import { useMare } from '../composables/useMare'
 import { config } from '../config'
 import { linkWhatsApp } from '../lib/whatsapp'
@@ -17,6 +25,18 @@ const modelo = computed(
 // Durante a troca, novos cliques são ignorados para as pílulas baterem com o celular.
 function escolher(slug: string) {
   if (!ocupado.value) ativo.value = slug
+}
+
+// "Ver no celular grande": troca o modelo e rola até o fim do efeito do hero.
+function verNoCelular(slug: string) {
+  escolher(slug)
+  const hero = heroRef.value
+  if (!hero) return
+  const topo = hero.getBoundingClientRect().top + window.scrollY
+  window.scrollTo({
+    top: topo + (hero.offsetHeight - window.innerHeight) * 0.6,
+    behavior: reduzirMovimento.value ? 'instant' : 'smooth',
+  })
 }
 
 const link = linkWhatsApp(config.whatsapp.numero, config.whatsapp.mensagemPadrao)
@@ -40,4 +60,25 @@ const link = linkWhatsApp(config.whatsapp.numero, config.whatsapp.mensagemPadrao
       @ocupado="ocupado = $event"
     />
   </div>
+  <FaixaProvas :provas="config.provas" />
+  <CarrosselModelos
+    :modelos="config.modelos"
+    :segmentos="config.segmentos"
+    :rotulo-exemplo="config.interface.modeloExemplo"
+    :rotulo-anterior="config.interface.modeloAnterior"
+    :rotulo-proximo="config.interface.proximoModelo"
+    :reduzir-movimento="reduzirMovimento"
+    @ver-no-celular="verNoCelular"
+  />
+  <ListaPlanos :planos="config.planos" />
+  <DemoPainel :painel="config.painelDemo" />
+  <PassosComoFunciona :passos="config.passos" />
+  <SecaoQuemFaz
+    :equipe="config.equipe"
+    :titulo-projetos="config.projetosSecao.titulo"
+    :casos="config.casos"
+    :projetos="config.projetos"
+  />
+  <PerguntasFrequentes :perguntas="config.perguntas" />
+  <ChamadaFinal :chamada="config.chamadaFinal" :link-whats-app="link" />
 </template>

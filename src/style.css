@@ -67,8 +67,11 @@
     margin: 0;
   }
 
+  /* O preflight do Tailwind tira o sublinhado; links de texto voltam a ser sublinhados. */
   a {
     color: inherit;
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
   }
 
   /* Foco: Maré sobre fundo claro; Boia sobre fundo escuro ou foto. */
@@ -119,5 +122,37 @@
     min-height: 44px;
     padding: 0 16px;
     font-size: 15px;
+  }
+}
+
+/* Seções da página: faixa com respiro lateral e conteúdo centralizado. */
+@layer components {
+  .faixa {
+    padding-block: clamp(56px, 8vw, 120px);
+    padding-left: var(--g);
+    padding-right: var(--gr);
+  }
+
+  .conteudo {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .lede {
+    max-width: 46ch;
+    margin-top: 20px;
+    font-size: clamp(19px, 1.8vw, 23px);
+    line-height: 1.45;
+  }
+
+  .escura {
+    background: var(--color-babitonga);
+    color: var(--color-espuma);
+    --foco: var(--color-boia);
+  }
+
+  /* O cabeçalho fixo não cobre o título ao chegar por âncora. */
+  section[id] {
+    scroll-margin-top: 72px;
   }
 }

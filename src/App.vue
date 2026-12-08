@@ -3,6 +3,7 @@ import { provide } from 'vue'
 import { RouterView } from 'vue-router'
 import BarraWhatsAppCelular from './components/BarraWhatsAppCelular.vue'
 import CabecalhoSite from './components/CabecalhoSite.vue'
+import RodapeSite from './components/RodapeSite.vue'
 import { CHAVE_ROLAGEM, criarEstadoRolagem } from './composables/useMare'
 import { config } from './config'
 import { linkWhatsApp } from './lib/whatsapp'
@@ -25,5 +26,12 @@ const link = linkWhatsApp(config.whatsapp.numero, config.whatsapp.mensagemPadrao
   <main>
     <RouterView />
   </main>
+  <RodapeSite
+    :marca="config.marca.nome"
+    :cidade="config.marca.cidade"
+    :rotulo-inicio="config.interface.rotuloInicio"
+    :link-whats-app="link"
+    :texto-whats-app="config.rodape.textoWhatsApp"
+  />
   <BarraWhatsAppCelular :link-whats-app="link" :texto="config.interface.botaoWhatsApp" :visivel="rolagem.barraVisivel" />
 </template>
