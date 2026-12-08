@@ -151,8 +151,14 @@
     --foco: var(--color-boia);
   }
 
-  /* O cabeçalho fixo não cobre o título ao chegar por âncora. */
-  section[id] {
-    scroll-margin-top: 72px;
+  /* O cabeçalho fixo e a barra do WhatsApp não cobrem o que recebe foco ou é alvo de âncora. */
+  html {
+    scroll-padding-top: 80px;
+  }
+
+  @media (max-width: 720px) {
+    html {
+      scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
   }
 }

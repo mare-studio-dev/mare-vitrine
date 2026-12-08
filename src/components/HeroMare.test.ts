@@ -36,3 +36,14 @@ test('não usa variável CSS herdada para o progresso', () => {
   ;(w.vm as unknown as { aplicar: (p: number) => void }).aplicar(0.5)
   expect(w.get('#hero').attributes('style') ?? '').not.toContain('--p')
 })
+
+test('botões do título não recebem clique depois que somem', () => {
+  // Achado da revisão: com p=1 o link do WhatsApp invisível ainda era clicável.
+  const w = montar()
+  const vm = w.vm as unknown as { aplicar: (p: number) => void }
+  const texto = w.get('.texto').element as HTMLElement
+  vm.aplicar(1)
+  expect(texto.style.pointerEvents).toBe('none')
+  vm.aplicar(0)
+  expect(texto.style.pointerEvents).toBe('')
+})

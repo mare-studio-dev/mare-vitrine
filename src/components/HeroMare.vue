@@ -2,6 +2,7 @@
 import { useResizeObserver } from '@vueuse/core'
 import { onMounted, ref } from 'vue'
 import { useMare } from '../composables/useMare'
+import { escalaCelular, modoHero } from '../lib/mare'
 import type { Imagem, LinkNavegacao, ModeloExemplo, Segmento } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
 import CelularModelo from './CelularModelo.vue'
@@ -68,6 +69,8 @@ function aplicar(p: number) {
   if (texto.value) {
     texto.value.style.opacity = String(limitar(1 - p * 2.2))
     texto.value.style.transform = `translateY(${p * -60}px)`
+    // Depois de sumir, os botões do título não podem receber clique "no vazio".
+    texto.value.style.pointerEvents = p > 0.3 ? 'none' : ''
   }
   if (seletorEl.value) seletorEl.value.style.opacity = String(limitar(p * 2.5 - 1.4))
   if (celular.value) celular.value.style.transform = `translateY(${(1 - p) * 110}%) scale(${escala})`
@@ -94,11 +97,12 @@ function aoFocarTitulo() {
   if (!tituloAtivo.value) rolarPara(false)
 }
 
-// Abaixo de 900px as pílulas ficam em cima do celular. O aparelho mantém o desenho da tela
-// (largura fixa) e só a escala diminui para caber entre as pílulas e a barra do WhatsApp.
-// No celular deitado (tela baixa), o aparelho fica ao lado das pílulas em escala 0,62.
+// O aparelho mantém o desenho da tela (largura fixa) e só a escala muda, para caber no espaço
+// livre de cada layout (ver escalaCelular): abaixo de 1024px as pílulas ficam em cima do celular;
+// no celular deitado, o aparelho fica ao lado delas.
 const ESPACO_ACIMA = 16
-const DEITADO = '(orientation: landscape) and (max-height: 560px) and (max-width: 899px)'
+/** Espaço entre o cabeçalho e o topo do celular no desktop. */
+const TOPO_DESKTOP = 80
 
 function medir() {
   // Medida fracionária: offsetWidth arredonda (5% de 390px = 19,5px) e o canto
@@ -113,13 +117,20 @@ function medir() {
   const sel = seletorEl.value
   const cel = celular.value
   if (!caixa || !sel || !cel) return
-  if (window.innerWidth >= 900) escala = 1
-  else if (window.matchMedia?.(DEITADO).matches) escala = 0.62
-  else {
-    const margemBaixo = parseFloat(getComputedStyle(cel).marginBottom) || 0
-    const livre = caixa.clientHeight - (sel.offsetTop + sel.offsetHeight + ESPACO_ACIMA) - margemBaixo
-    escala = Math.max(0.4, Math.min(1, livre / cel.offsetHeight))
-  }
+  const modo = modoHero(window.innerWidth, window.innerHeight)
+  const estilo = getComputedStyle(cel)
+  const margemBaixo = parseFloat(estilo.marginBottom) || 0
+  const alturaFixo = caixa.clientHeight
+  let alturaLivre: number
+  if (modo === 'desktop') alturaLivre = alturaFixo - TOPO_DESKTOP - margemBaixo
+  else if (modo === 'deitado') alturaLivre = alturaFixo - medidas.topo - 8 - (parseFloat(estilo.bottom) || 0)
+  else alturaLivre = alturaFixo - (sel.offsetTop + sel.offsetHeight + ESPACO_ACIMA) - margemBaixo
+  escala = escalaCelular(modo, {
+    alturaJanela: window.innerHeight,
+    alturaLivre,
+    alturaCelular: cel.offsetHeight,
+    larguraCelular: cel.offsetWidth,
+  })
   aplicar(pAtual)
 }
 
@@ -286,40 +297,41 @@ defineExpose({ aplicar })
 }
 
 /* Cantos arredondados do cartão (raio final de 32px, crescendo com p). */
+/* 33px com 1px para fora: a sobra cobre as faixas e evita o fio da foto em larguras fracionárias. */
 .canto {
   position: absolute;
   z-index: 2;
-  width: 32px;
-  height: 32px;
+  width: 33px;
+  height: 33px;
   transform: scale(0);
   will-change: transform;
 }
 
 .ce {
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
+  top: -1px;
+  left: -1px;
+  transform-origin: 1px 1px;
   background: radial-gradient(circle at 100% 100%, transparent 31.5px, var(--color-espuma) 32px);
 }
 
 .cd {
-  top: 0;
-  right: 0;
-  transform-origin: 100% 0;
+  top: -1px;
+  right: -1px;
+  transform-origin: calc(100% - 1px) 1px;
   background: radial-gradient(circle at 0 100%, transparent 31.5px, var(--color-espuma) 32px);
 }
 
 .be {
-  bottom: 0;
-  left: 0;
-  transform-origin: 0 100%;
+  bottom: -1px;
+  left: -1px;
+  transform-origin: 1px calc(100% - 1px);
   background: radial-gradient(circle at 100% 0, transparent 31.5px, var(--color-espuma) 32px);
 }
 
 .bd {
-  bottom: 0;
-  right: 0;
-  transform-origin: 100% 100%;
+  bottom: -1px;
+  right: -1px;
+  transform-origin: calc(100% - 1px) calc(100% - 1px);
   background: radial-gradient(circle at 0 0, transparent 31.5px, var(--color-espuma) 32px);
 }
 
@@ -366,8 +378,9 @@ defineExpose({ aplicar })
 
 .seletor {
   position: absolute;
-  left: calc(var(--g) + 12px);
-  right: calc(var(--gr) + 12px);
+  /* Alinhado ao cartão (--lado), para as pílulas nunca ficarem fora dele. */
+  left: calc(var(--lado) + 16px);
+  right: calc(var(--lado) + 16px);
   top: max(calc(12% + 14px), calc(env(safe-area-inset-top, 0px) + 84px));
   z-index: 5;
   display: flex;
@@ -389,15 +402,18 @@ defineExpose({ aplicar })
   text-shadow: 0 2px 20px #0a253080;
 }
 
-@media (min-width: 900px) {
+/* Desktop (bate com modoHero em lib/mare.ts): pílulas à esquerda do cartão e celular à direita.
+   O celular é desenhado com 280px; a escala (aplicar/escalaCelular) dá o tamanho do protótipo. */
+@media (min-width: 1024px) {
   .celular {
-    --largura-celular: min(280px, calc((100svh - 330px) * 0.47));
+    --largura-celular: 280px;
+    transform-origin: bottom right;
   }
 
   .seletor {
     left: calc(18% + 40px);
     right: auto;
-    width: min(360px, calc(64vw - 420px));
+    width: max(240px, min(360px, calc(64vw - 420px)));
     top: calc(12% + 40px);
   }
 
@@ -407,12 +423,31 @@ defineExpose({ aplicar })
   }
 }
 
-/* Celular deitado (tela baixa): pílulas à esquerda e aparelho menor à direita, como no desktop. */
-@media (orientation: landscape) and (max-height: 560px) and (max-width: 899px) {
+/* No celular em pé, o aparelho para acima da barra fixa do WhatsApp. */
+@media (max-width: 720px) {
+  .seletor h2 {
+    font-size: 24px;
+  }
+
+  .celular {
+    margin-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Celular deitado (tela baixa, bate com modoHero): cartão mais largo e mais alto, pílulas à
+   esquerda e aparelho à direita. Vem depois do bloco acima para valer sobre ele. */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1023px) {
+  .fixo {
+    --lado: 5%;
+  }
+
+  .baixo {
+    height: 12%;
+  }
+
   .seletor {
-    left: calc(18% + 24px);
     right: auto;
-    width: calc(64vw - 200px);
+    width: min(420px, calc(90vw - 220px));
     top: calc(max(12%, 70px) + 12px);
     gap: 10px;
   }
@@ -422,15 +457,9 @@ defineExpose({ aplicar })
     max-width: none;
   }
 
-  .subida {
-    place-items: end end;
-    padding-right: calc(18% + 24px);
-  }
-
-  /* O aparelho mantém a tela de 200px e só é reduzido na exibição, para o conteúdo não espremer. */
   .celular {
     position: absolute;
-    right: calc(18% + 24px);
+    right: calc(var(--lado) + 16px);
     bottom: 18px;
     margin: 0;
     --largura-celular: 200px;
@@ -438,14 +467,10 @@ defineExpose({ aplicar })
   }
 }
 
-/* No celular, o aparelho para acima da barra fixa do WhatsApp. */
-@media (max-width: 720px) {
-  .seletor h2 {
-    font-size: 24px;
-  }
-
+/* Deitado e estreito: a barra do WhatsApp aparece, então o aparelho para acima dela. */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 720px) {
   .celular {
-    margin-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 }
 </style>
