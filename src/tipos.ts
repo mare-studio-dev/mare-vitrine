@@ -1,0 +1,195 @@
+// Tipos do conteúdo da vitrine. Todo texto do site vive em config.ts com estes formatos.
+
+export interface Imagem {
+  src: string
+  alt: string
+  largura?: number
+  altura?: number
+}
+
+export interface Link {
+  texto: string
+  url: string
+}
+
+export interface LinkNavegacao {
+  texto: string
+  /** Âncora (#modelos) ou rota (/modelos). */
+  destino: string
+}
+
+/** O site de exemplo que aparece dentro do celular. */
+export interface ModeloExemplo {
+  nomeNegocio: string
+  /** Cor de destaque do negócio (botão do site de exemplo). */
+  cor: string
+  /** Cor de fundo do site de exemplo. */
+  fundo: string
+  foto: Imagem
+  titulo: string
+  /** Pares [item, preço]. */
+  itens: [string, string][]
+  botao: string
+  /** Uma frase sobre o que o modelo mostra (cards de modelo). */
+  descricao: string
+}
+
+export interface PaginaSegmento {
+  titulo: string
+  subtitulo: string
+  resolve: [string, string, string]
+  planoSugerido: string
+  mensagemWhatsApp: string
+}
+
+export interface Segmento {
+  slug: string
+  nome: string
+  modeloExemplo: ModeloExemplo
+  paginaSegmento: PaginaSegmento
+  /** Endereço da landing de demonstração, quando estiver no ar. */
+  demoUrl?: string
+}
+
+export interface Plano {
+  nome: string
+  descricao: string
+  /** Ex.: "a partir de". Vazio quando o preço é "Sob orçamento". */
+  prefixoPreco?: string
+  preco: string
+  prazo: string
+  selo?: string
+  destaque?: boolean
+}
+
+export interface Passo {
+  quando: string
+  titulo: string
+  texto: string
+}
+
+export interface Pessoa {
+  nome: string
+  texto: string
+  foto: Imagem
+  portfolio: Link
+}
+
+export interface Caso {
+  nome: string
+  descricao: string
+  itens: string[]
+  /** Texto antes do link, ou a legenda inteira quando não há link. */
+  legenda: string
+  link?: Link
+  imagens: {
+    desktop: Imagem
+    celular: Imagem
+    /** Cor de fundo atrás do print do celular. */
+    fundoCelular?: string
+  }
+}
+
+export interface Projeto {
+  nome: string
+  descricao: string
+  contexto?: string
+  imagem: Imagem
+}
+
+export interface Pergunta {
+  pergunta: string
+  resposta: string
+}
+
+export interface VitrineConfig {
+  marca: {
+    nome: string
+    cidade: string
+  }
+  whatsapp: {
+    numero: string
+    numeroExibido: string
+    mensagemPadrao: string
+  }
+  seo: {
+    titulo: string
+    descricao: string
+  }
+  navegacao: LinkNavegacao[]
+  hero: {
+    titulo: string
+    subtitulo: string
+    foto: Imagem
+    botaoWhatsApp: string
+    botaoModelos: LinkNavegacao
+  }
+  seletor: {
+    titulo: string
+    rotulo: string
+  }
+  segmentos: Segmento[]
+  provas: {
+    texto: string
+    link: LinkNavegacao
+    /** Texto depois do link (pode ser só o ponto final). */
+    final: string
+  }
+  modelos: {
+    titulo: string
+    subtitulo: string
+    rotuloLista: string
+    verNoCelular: string
+  }
+  planos: {
+    titulo: string
+    itens: Plano[]
+    extras: string
+  }
+  painelDemo: {
+    titulo: string
+    texto: string
+    convite: string
+    tituloSite: string
+    tituloPainel: string
+    foto: Imagem
+    itens: [string, number][]
+  }
+  passos: {
+    titulo: string
+    subtitulo: string
+    itens: Passo[]
+  }
+  equipe: {
+    titulo: string
+    subtitulo: string
+    pessoas: Pessoa[]
+  }
+  projetosSecao: {
+    titulo: string
+  }
+  casos: Caso[]
+  projetos: Projeto[]
+  perguntas: {
+    titulo: string
+    itens: Pergunta[]
+  }
+  chamadaFinal: {
+    titulo: string
+    texto: string
+    botao: string
+    foto: Imagem
+  }
+  rodape: {
+    textoWhatsApp: string
+  }
+  /** Rótulos e textos de acessibilidade usados pelos componentes. */
+  interface: {
+    rotuloInicio: string
+    botaoWhatsAppCurto: string
+    botaoWhatsApp: string
+    modeloExemplo: string
+    modeloAnterior: string
+    proximoModelo: string
+  }
+}
