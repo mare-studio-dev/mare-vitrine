@@ -6,14 +6,14 @@ describe('metaDaRota', () => {
   test('home usa o SEO padrão', () => {
     const m = metaDaRota('home')
     expect(m.titulo).toBe(config.seo.titulo)
-    expect(m.url).toBe('https://marestudio.pages.dev/')
+    expect(m.url).toBe('https://mare-studio.pages.dev/')
   })
 
   test('página de segmento usa título e subtítulo do segmento', () => {
     const m = metaDaRota('segmento', 'pousada')
     expect(m.titulo).toBe('Sites para pousadas do litoral norte de SC | Maré Studio')
     expect(m.descricao).toBe(config.segmentos[1].paginaSegmento.subtitulo)
-    expect(m.url).toBe('https://marestudio.pages.dev/modelos/pousada')
+    expect(m.url).toBe('https://mare-studio.pages.dev/modelos/pousada')
   })
 
   test('/modelos tem título próprio', () => {
@@ -27,7 +27,7 @@ describe('tagsMeta e htmlComMeta', () => {
   test('gera Open Graph com imagem absoluta e locale', () => {
     const tags = tagsMeta(meta)
     expect(tags).toContain('<meta property="og:locale" content="pt_BR">')
-    expect(tags).toContain('<meta property="og:image" content="https://marestudio.pages.dev/og-image.jpg">')
+    expect(tags).toContain('<meta property="og:image" content="https://mare-studio.pages.dev/og-image.jpg">')
     expect(tags).toContain('<meta property="og:url" content="https://x.test/a">')
   })
 

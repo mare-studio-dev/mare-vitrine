@@ -188,7 +188,7 @@ Title e description por rota (`afterEach`, lidos do config), `og:*` com `og:loca
 **Pronto quando:** a prévia do link no WhatsApp mostra imagem, título e descrição certos.
 
 ### Task 9: deploy (só com autorização)
-Projeto `marestudio` no Cloudflare Pages (`marestudio.pages.dev`; conferir se o nome está livre e avisar antes de escolher outro). Preview a partir da `dev`, produção a partir da `main`; ponto único em `main.ts` para o analytics, que pode ler `origemAtual()` e o `data-origem` dos botões.
+Projeto `mare-studio` no Cloudflare Pages (`mare-studio.pages.dev`; `marestudio.pages.dev` já era de outro negócio). Preview a partir da `dev`, produção a partir da `main`; ponto único em `main.ts` para o analytics, que pode ler `origemAtual()` e o `data-origem` dos botões.
 
 ### Task 10: verificação antes de mandar para leads
 Lighthouse no celular ≥ 90 nas quatro notas (home e um segmento), 375 px sem rolagem lateral, teste dentro do WhatsApp, contraste AA, `alt`, teclado, reduced motion, todos os links de WhatsApp conferidos, nenhum texto fixo fora do config, nomes fictícios conferidos no Google.
