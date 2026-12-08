@@ -3,12 +3,13 @@ import vue from '@vitejs/plugin-vue'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { config } from './src/config.ts'
-import { htmlComMeta, metaDaRota } from './src/lib/seo.ts'
+import { htmlComMeta, metaDaRota, robotsTxt, sitemapXml } from './src/lib/seo.ts'
 
 /**
  * A prévia de link do WhatsApp não executa JavaScript: ela lê só o HTML.
  * Este plugin preenche as metas da home no index.html e, no build, gera
- * modelos/index.html e modelos/<slug>/index.html com o título e a descrição de cada página.
+ * modelos/index.html e modelos/<slug>/index.html com o título e a descrição de cada página,
+ * além de sitemap.xml e robots.txt.
  * A Vercel entrega esses arquivos antes do rewrite de SPA.
  */
 function seoPorRota(): Plugin {
@@ -32,6 +33,8 @@ function seoPorRota(): Plugin {
       for (const { arquivo, meta } of paginas) {
         this.emitFile({ type: 'asset', fileName: arquivo, source: htmlComMeta(html, meta) })
       }
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml() })
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt() })
       },
     },
   }
