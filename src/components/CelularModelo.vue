@@ -58,7 +58,9 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t)))
 <template>
   <div class="phone" :class="tamanho">
     <div class="scr" aria-live="polite">
-      <TelaModelo :key="exibido.nomeNegocio" :modelo="exibido" :rotulo-exemplo="rotuloExemplo" />
+      <TelaModelo :key="exibido.nomeNegocio" :modelo="exibido" :rotulo-exemplo="rotuloExemplo"
+        :carregamento="tamanho === 'grande' ? 'eager' : 'lazy'"
+      />
       <div class="tide" :class="{ cover: cobrindo }">
         <LinhaMare class="onda" :animada="!reduzirMovimento" />
       </div>

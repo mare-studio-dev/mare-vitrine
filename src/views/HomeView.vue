@@ -1,28 +1,43 @@
 <script setup lang="ts">
-// Página provisória de amostras dos tokens; o hero entra na tarefa 5.
-const cores = ['babitonga', 'mare', 'espuma', 'boia', 'fundo', 'linha']
+import { computed, ref } from 'vue'
+import HeroMare from '../components/HeroMare.vue'
+import { useMare } from '../composables/useMare'
+import { config } from '../config'
+import { linkWhatsApp } from '../lib/whatsapp'
+
+const heroRef = ref<HTMLElement | null>(null)
+const { p, sx, reduzirMovimento } = useMare(heroRef)
+
+const ativo = ref(config.segmentos[0].slug)
+const ocupado = ref(false)
+const modelo = computed(
+  () => (config.segmentos.find((s) => s.slug === ativo.value) ?? config.segmentos[0]).modeloExemplo,
+)
+
+// Durante a troca, novos cliques são ignorados para as pílulas baterem com o celular.
+function escolher(slug: string) {
+  if (!ocupado.value) ativo.value = slug
+}
+
+const link = linkWhatsApp(config.whatsapp.numero, config.whatsapp.mensagemPadrao)
 </script>
 
 <template>
-  <section class="p-12">
-    <h1>Maré Studio</h1>
-    <p class="mt-4">Texto de teste em Instrument Sans.</p>
-    <div class="mt-8 flex flex-wrap gap-4">
-      <div v-for="cor in cores" :key="cor" class="grid gap-1 text-sm">
-        <span class="block size-20 rounded-2xl border border-linha" :style="{ background: `var(--color-${cor})` }" />
-        {{ cor }}
-      </div>
-    </div>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a class="btn btn-wa" href="#">Botão claro</a>
-      <a class="btn" href="#">Contorno</a>
-    </div>
-  </section>
-  <section class="bg-babitonga p-12 text-espuma">
-    <h2>Fundo escuro</h2>
-    <div class="mt-6 flex gap-3">
-      <a class="btn btn-wa" href="#">Botão escuro</a>
-      <a class="btn btn-compacto" href="#">Compacto</a>
-    </div>
-  </section>
+  <div ref="heroRef">
+    <HeroMare
+      :hero="config.hero"
+      :seletor="config.seletor"
+      :segmentos="config.segmentos"
+      :ativo="ativo"
+      :modelo="modelo"
+      :ocupado="ocupado"
+      :link-whats-app="link"
+      :rotulo-exemplo="config.interface.modeloExemplo"
+      :p="p"
+      :sx="sx"
+      :reduzir-movimento="reduzirMovimento"
+      @escolher="escolher"
+      @ocupado="ocupado = $event"
+    />
+  </div>
 </template>

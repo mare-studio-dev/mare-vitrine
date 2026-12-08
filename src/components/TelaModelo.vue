@@ -2,7 +2,10 @@
 import type { ModeloExemplo } from '../tipos'
 
 // A tela do site de exemplo que aparece dentro do celular.
-defineProps<{ modelo: ModeloExemplo; rotuloExemplo: string }>()
+withDefaults(
+  defineProps<{ modelo: ModeloExemplo; rotuloExemplo: string; carregamento?: 'lazy' | 'eager' }>(),
+  { carregamento: 'lazy' },
+)
 </script>
 
 <template>
@@ -12,7 +15,7 @@ defineProps<{ modelo: ModeloExemplo; rotuloExemplo: string }>()
       <span>{{ modelo.nomeNegocio }}</span><span>☰</span>
     </div>
     <div class="img">
-      <img :src="modelo.foto.src" :alt="modelo.foto.alt" loading="lazy" decoding="async" />
+      <img :src="modelo.foto.src" :alt="modelo.foto.alt" :loading="carregamento" decoding="async" />
     </div>
     <p class="tit">{{ modelo.titulo }}</p>
     <div class="tx">
@@ -98,6 +101,10 @@ defineProps<{ modelo: ModeloExemplo; rotuloExemplo: string }>()
   gap: 8px;
   border-bottom: 1px solid #0001;
   padding-bottom: 6px;
+}
+
+.row strong {
+  white-space: nowrap;
 }
 
 .cta {
