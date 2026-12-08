@@ -30,3 +30,10 @@ test('grupo com rótulo acessível', () => {
   const grupo = w.get('[role="group"]')
   expect(grupo.attributes('aria-label')).toBe('Escolher o modelo')
 })
+
+test('classe de tema não colide com classes do hero (.foto)', () => {
+  // A raiz do seletor herda o escopo do HeroMare; uma classe "foto" puxava o CSS da foto do hero.
+  const w = mount(SeletorSegmento, { props })
+  expect(w.get('.pills').classes()).not.toContain('foto')
+  expect(w.get('.pills').classes()).toContain('tema-foto')
+})

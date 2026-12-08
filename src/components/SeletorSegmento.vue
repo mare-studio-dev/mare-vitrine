@@ -21,7 +21,7 @@ function escolher(slug: string) {
 </script>
 
 <template>
-  <div class="pills" :class="tema" role="group" :aria-label="rotulo">
+  <div class="pills" :class="`tema-${tema}`" role="group" :aria-label="rotulo">
     <button
       v-for="s in segmentos"
       :key="s.slug"
@@ -55,7 +55,7 @@ function escolher(slug: string) {
   backdrop-filter: blur(6px);
 }
 
-.claro .pill {
+.tema-claro .pill {
   border-color: var(--color-babitonga);
   background: transparent;
   color: var(--color-babitonga);
@@ -63,7 +63,7 @@ function escolher(slug: string) {
 }
 
 .pill[aria-pressed="true"],
-.claro .pill[aria-pressed="true"] {
+.tema-claro .pill[aria-pressed="true"] {
   background: var(--color-boia);
   color: var(--color-fundo);
   border-color: var(--color-boia);
