@@ -62,7 +62,8 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t)))
         :carregamento="tamanho === 'grande' ? 'eager' : 'lazy'"
       />
       <div class="tide" :class="{ cover: cobrindo }">
-        <LinhaMare class="onda" :animada="!reduzirMovimento" />
+        <!-- A onda só desliza enquanto aparece (durante a troca). -->
+        <LinhaMare class="onda" :animada="!reduzirMovimento && cobrindo" />
       </div>
     </div>
   </div>

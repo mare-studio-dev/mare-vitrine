@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useResizeObserver } from '@vueuse/core'
-import { computed, onMounted, ref } from 'vue'
-import type { LinkNavegacao, ModeloExemplo, Imagem, Segmento } from '../tipos'
+import { onMounted, ref } from 'vue'
+import { useMare } from '../composables/useMare'
+import type { Imagem, LinkNavegacao, ModeloExemplo, Segmento } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
 import CelularModelo from './CelularModelo.vue'
 import SeletorSegmento from './SeletorSegmento.vue'
@@ -21,16 +22,58 @@ const props = defineProps<{
   ocupado: boolean
   linkWhatsApp: string
   rotuloExemplo: string
-  /** Progresso da maré, de 0 (foto cheia) a 1 (cartão com o celular). */
-  p: number
-  sx: string
   reduzirMovimento: boolean
 }>()
 
 const emit = defineEmits<{ escolher: [slug: string]; ocupado: [boolean] }>()
 
 const raiz = ref<HTMLElement | null>(null)
-const seletorAtivo = computed(() => props.p > 0.75)
+const fixo = ref<HTMLElement | null>(null)
+const foto = ref<HTMLElement | null>(null)
+const texto = ref<HTMLElement | null>(null)
+const seletorEl = ref<HTMLElement | null>(null)
+const celular = ref<HTMLElement | null>(null)
+const cima = ref<HTMLElement | null>(null)
+const baixo = ref<HTMLElement | null>(null)
+const esq = ref<HTMLElement | null>(null)
+const dir = ref<HTMLElement | null>(null)
+const cantos = ref<HTMLElement[]>([])
+
+/** Medidas finais das faixas (px), lidas só na montagem e no resize. */
+let medidas = { topo: 0, baixo: 0, lado: 0 }
+let escala = 1
+let pAtual = 0
+
+const limitar = (v: number) => Math.min(1, Math.max(0, v))
+
+/**
+ * Um quadro da maré. Só transform e opacity, escritos direto no elemento:
+ * - a foto "encolhe" porque quatro faixas cor Espuma e quatro cantos arredondados
+ *   deslizam por cima dela (antes era clip-path, que repintava a foto inteira a cada quadro);
+ * - o título some, as pílulas aparecem e o celular sobe.
+ */
+function aplicar(p: number) {
+  pAtual = p
+  const { topo, baixo: b, lado } = medidas
+  if (foto.value) foto.value.style.transform = `scale(${1.08 - p * 0.08})`
+  if (cima.value) cima.value.style.transform = `translateY(${(p - 1) * 100}%)`
+  if (baixo.value) baixo.value.style.transform = `translateY(${(1 - p) * 100}%)`
+  if (esq.value) esq.value.style.transform = `translateX(${(p - 1) * 100}%)`
+  if (dir.value) dir.value.style.transform = `translateX(${(1 - p) * 100}%)`
+  const [ce, cd, be, bd] = cantos.value
+  if (ce) ce.style.transform = `translate(${p * lado}px, ${p * topo}px) scale(${p})`
+  if (cd) cd.style.transform = `translate(${-p * lado}px, ${p * topo}px) scale(${p})`
+  if (be) be.style.transform = `translate(${p * lado}px, ${-p * b}px) scale(${p})`
+  if (bd) bd.style.transform = `translate(${-p * lado}px, ${-p * b}px) scale(${p})`
+  if (texto.value) {
+    texto.value.style.opacity = String(limitar(1 - p * 2.2))
+    texto.value.style.transform = `translateY(${p * -60}px)`
+  }
+  if (seletorEl.value) seletorEl.value.style.opacity = String(limitar(p * 2.5 - 1.4))
+  if (celular.value) celular.value.style.transform = `translateY(${(1 - p) * 110}%) scale(${escala})`
+}
+
+const { seletorAtivo, tituloAtivo } = useMare(raiz, aplicar)
 
 /** Fim do efeito: 60% do percurso da seção (mesma conta de progressoMare). */
 function rolarPara(fim: boolean) {
@@ -48,48 +91,55 @@ function aoFocarSeletor() {
 }
 
 function aoFocarTitulo() {
-  if (props.p > 0.3) rolarPara(false)
+  if (!tituloAtivo.value) rolarPara(false)
 }
 
 // Abaixo de 900px as pílulas ficam em cima do celular. O aparelho mantém o desenho da tela
-// (largura fixa) e só a escala diminui para caber entre as pílulas e a barra do WhatsApp:
-// assim a tela do modelo nunca fica espremida em celulares baixos.
-const fixo = ref<HTMLElement | null>(null)
-const seletorEl = ref<HTMLElement | null>(null)
-const escala = ref(1)
+// (largura fixa) e só a escala diminui para caber entre as pílulas e a barra do WhatsApp.
+// No celular deitado (tela baixa), o aparelho fica ao lado das pílulas em escala 0,62.
 const ESPACO_ACIMA = 16
+const DEITADO = '(orientation: landscape) and (max-height: 560px) and (max-width: 899px)'
 
-function ajustarEscala() {
+function medir() {
+  medidas = {
+    topo: cima.value?.offsetHeight ?? 0,
+    baixo: baixo.value?.offsetHeight ?? 0,
+    lado: esq.value?.offsetWidth ?? 0,
+  }
   const caixa = fixo.value
   const sel = seletorEl.value
-  const cel = caixa?.querySelector<HTMLElement>('.celular')
+  const cel = celular.value
   if (!caixa || !sel || !cel) return
-  if (window.innerWidth >= 900) {
-    escala.value = 1
-    return
+  if (window.innerWidth >= 900) escala = 1
+  else if (window.matchMedia?.(DEITADO).matches) escala = 0.62
+  else {
+    const margemBaixo = parseFloat(getComputedStyle(cel).marginBottom) || 0
+    const livre = caixa.clientHeight - (sel.offsetTop + sel.offsetHeight + ESPACO_ACIMA) - margemBaixo
+    escala = Math.max(0.4, Math.min(1, livre / cel.offsetHeight))
   }
-  const margemBaixo = parseFloat(getComputedStyle(cel).marginBottom) || 0
-  const livre = caixa.clientHeight - (sel.offsetTop + sel.offsetHeight + ESPACO_ACIMA) - margemBaixo
-  escala.value = Math.max(0.4, Math.min(1, livre / cel.offsetHeight))
+  aplicar(pAtual)
 }
 
-useResizeObserver(fixo, ajustarEscala)
-useResizeObserver(seletorEl, ajustarEscala)
+useResizeObserver(fixo, medir)
+useResizeObserver(seletorEl, medir)
 
 // Baixa as fotos dos outros modelos depois da carga, para a troca no celular não piscar.
 onMounted(() => {
-  ajustarEscala()
+  medir()
   window.setTimeout(() => {
     for (const s of props.segmentos) new Image().src = s.modeloExemplo.foto.src
   }, 1500)
 })
+
+defineExpose({ aplicar })
 </script>
 
 <template>
-  <section id="hero" ref="raiz" class="hero" :style="{ '--p': p.toFixed(3), '--sx': sx, '--escala': escala.toFixed(3) }">
+  <section id="hero" ref="raiz" class="hero">
     <div ref="fixo" class="fixo">
       <div class="foto">
         <img
+          ref="foto"
           :src="hero.foto.src"
           :alt="hero.foto.alt"
           :width="hero.foto.largura"
@@ -99,7 +149,14 @@ onMounted(() => {
         />
       </div>
 
-      <div class="texto sobre-escuro" @focusin="aoFocarTitulo">
+      <!-- Faixas e cantos cor Espuma que recortam a foto em cartão (ver aplicar()). -->
+      <div ref="cima" class="cortina cima" aria-hidden="true" />
+      <div ref="baixo" class="cortina baixo" aria-hidden="true" />
+      <div ref="esq" class="cortina esq" aria-hidden="true" />
+      <div ref="dir" class="cortina dir" aria-hidden="true" />
+      <div v-for="c in ['ce', 'cd', 'be', 'bd']" :key="c" ref="cantos" class="canto" :class="c" aria-hidden="true" />
+
+      <div ref="texto" class="texto sobre-escuro" @focusin="aoFocarTitulo">
         <h1>{{ hero.titulo }}</h1>
         <p>{{ hero.subtitulo }}</p>
         <div class="ctas">
@@ -122,20 +179,22 @@ onMounted(() => {
       </div>
 
       <div class="subida">
-        <CelularModelo
-          class="celular"
-          :modelo="modelo"
-          :rotulo-exemplo="rotuloExemplo"
-          :reduzir-movimento="reduzirMovimento"
-          @ocupado="emit('ocupado', $event)"
-        />
+        <div ref="celular" class="celular">
+          <CelularModelo
+            :modelo="modelo"
+            :rotulo-exemplo="rotuloExemplo"
+            :reduzir-movimento="reduzirMovimento"
+            @ocupado="emit('ocupado', $event)"
+          />
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* Medidas do protótipo v7. --p vem da rolagem (useMare) e --sx do respiro lateral. */
+/* Medidas do protótipo v7. Os estados intermediários (p entre 0 e 1) são escritos pelo
+   aplicar() em transform/opacity; aqui ficam só as posições finais e o estado inicial (p = 0). */
 .hero {
   position: relative;
   height: 230svh;
@@ -147,19 +206,21 @@ onMounted(() => {
   top: 0;
   height: 100svh;
   overflow: hidden;
+  /* Respiro lateral do cartão. */
+  --lado: 18%;
+}
+
+@media (max-width: 599px) {
+  .fixo {
+    --lado: 5%;
+  }
 }
 
 /* A foto encolhe até virar um cartão. Ligada à rolagem, então continua com reduced motion. */
 .foto {
   position: absolute;
   inset: 0;
-  clip-path: inset(
-    calc(var(--p) * max(12%, calc(env(safe-area-inset-top, 0px) + 70px)))
-      calc(var(--p) * var(--sx)) calc(var(--p) * 34%) calc(var(--p) * var(--sx))
-      round calc(var(--p) * 32px)
-  );
   background: var(--color-mare);
-  will-change: clip-path;
 }
 
 .foto::before {
@@ -176,7 +237,87 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(calc(1.08 - var(--p) * 0.08));
+  transform: scale(1.08);
+  will-change: transform;
+}
+
+/* Faixas que entram pelas bordas: a parte da foto que sobra entre elas é o cartão. */
+.cortina {
+  position: absolute;
+  z-index: 2;
+  background: var(--color-espuma);
+  will-change: transform;
+}
+
+.cima {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: max(12%, calc(env(safe-area-inset-top, 0px) + 70px));
+  transform: translateY(-100%);
+}
+
+.baixo {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  transform: translateY(100%);
+}
+
+.esq,
+.dir {
+  top: 0;
+  bottom: 0;
+  width: var(--lado);
+}
+
+.esq {
+  left: 0;
+  transform: translateX(-100%);
+}
+
+.dir {
+  right: 0;
+  transform: translateX(100%);
+}
+
+/* Cantos arredondados do cartão (raio final de 32px, crescendo com p). */
+.canto {
+  position: absolute;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  transform: scale(0);
+  will-change: transform;
+}
+
+.ce {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  background: radial-gradient(circle at 100% 100%, transparent 31.5px, var(--color-espuma) 32px);
+}
+
+.cd {
+  top: 0;
+  right: 0;
+  transform-origin: 100% 0;
+  background: radial-gradient(circle at 0 100%, transparent 31.5px, var(--color-espuma) 32px);
+}
+
+.be {
+  bottom: 0;
+  left: 0;
+  transform-origin: 0 100%;
+  background: radial-gradient(circle at 100% 0, transparent 31.5px, var(--color-espuma) 32px);
+}
+
+.bd {
+  bottom: 0;
+  right: 0;
+  transform-origin: 100% 100%;
+  background: radial-gradient(circle at 0 0, transparent 31.5px, var(--color-espuma) 32px);
 }
 
 .texto {
@@ -186,8 +327,6 @@ onMounted(() => {
   bottom: calc(48px + env(safe-area-inset-bottom, 0px));
   z-index: 3;
   color: #fff;
-  opacity: calc(1 - var(--p) * 2.2);
-  transform: translateY(calc(var(--p) * -60px));
 }
 
 .texto p {
@@ -215,8 +354,9 @@ onMounted(() => {
 
 .celular {
   --largura-celular: min(260px, 66vw);
-  transform: translateY(calc((1 - var(--p)) * 110%)) scale(var(--escala, 1));
+  transform: translateY(110%);
   transform-origin: bottom center;
+  will-change: transform;
   pointer-events: auto;
   margin-bottom: max(3svh, 18px);
 }
@@ -230,7 +370,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  opacity: calc(var(--p) * 2.5 - 1.4);
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -291,7 +431,6 @@ onMounted(() => {
     bottom: 18px;
     margin: 0;
     --largura-celular: 200px;
-    transform: translateY(calc((1 - var(--p)) * 110%)) scale(0.62);
     transform-origin: bottom right;
   }
 }

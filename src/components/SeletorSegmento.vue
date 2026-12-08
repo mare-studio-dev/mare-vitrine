@@ -47,19 +47,18 @@ function escolher(slug: string) {
   padding: 9px 16px;
   border-radius: 999px;
   border: 1.5px solid #ffffffb0;
-  background: #0a253055;
+  /* Sem backdrop-filter: o desfoque sobre a foto em movimento pesa em celulares mais fracos. */
+  background: #0a253080;
   color: #fff;
   cursor: pointer;
   min-height: 44px;
   white-space: nowrap;
-  backdrop-filter: blur(6px);
 }
 
 .tema-claro .pill {
   border-color: var(--color-babitonga);
   background: transparent;
   color: var(--color-babitonga);
-  backdrop-filter: none;
 }
 
 .pill[aria-pressed="true"],

@@ -9,9 +9,6 @@ export function progressoMare(topo: number, alturaSecao: number, alturaJanela: n
   return Math.min(1, Math.max(0, -topo / percurso))
 }
 
-export function respiroLateral(largura: number): '5%' | '18%' {
-  return largura < 600 ? '5%' : '18%'
-}
 
 export function estadoRolagem(
   scrollY: number,

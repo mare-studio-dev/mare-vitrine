@@ -50,9 +50,10 @@ header {
     color 0.3s;
 }
 
+/* Fundo quase opaco em vez de backdrop-filter: o desfoque sobre a página rolando
+   pesa na GPU de celulares mais fracos. */
 header.solido {
-  background: color-mix(in srgb, var(--color-espuma) 92%, transparent);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--color-espuma) 96%, transparent);
   color: var(--color-fundo);
 }
 

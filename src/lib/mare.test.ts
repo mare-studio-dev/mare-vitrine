@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { estadoRolagem, progressoMare, respiroLateral } from './mare'
+import { estadoRolagem, progressoMare } from './mare'
 
 describe('progressoMare', () => {
   test('começa em 0 no topo', () => expect(progressoMare(0, 2300, 1000)).toBe(0))
@@ -10,10 +10,6 @@ describe('progressoMare', () => {
   test('antes da seção devolve 0', () => expect(progressoMare(300, 2300, 1000)).toBe(0))
 })
 
-describe('respiroLateral', () => {
-  test('5% abaixo de 600px', () => expect(respiroLateral(599)).toBe('5%'))
-  test('18% a partir de 600px', () => expect(respiroLateral(600)).toBe('18%'))
-})
 
 describe('estadoRolagem', () => {
   test('cabeçalho sólido depois de 25% da tela', () =>

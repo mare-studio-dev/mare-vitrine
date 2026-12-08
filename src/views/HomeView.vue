@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import CarrosselModelos from '../components/CarrosselModelos.vue'
 import ChamadaFinal from '../components/ChamadaFinal.vue'
@@ -10,11 +11,11 @@ import PassosComoFunciona from '../components/PassosComoFunciona.vue'
 import PerguntasFrequentes from '../components/PerguntasFrequentes.vue'
 import SecaoQuemFaz from '../components/SecaoQuemFaz.vue'
 import { useLinkWhatsApp } from '../composables/useLinkWhatsApp'
-import { useMare } from '../composables/useMare'
 import { config } from '../config'
 
 const heroRef = ref<HTMLElement | null>(null)
-const { p, sx, reduzirMovimento } = useMare(heroRef)
+const movimento = usePreferredReducedMotion()
+const reduzirMovimento = computed(() => movimento.value === 'reduce')
 
 const ativo = ref(config.segmentos[0].slug)
 const ocupado = ref(false)
@@ -53,8 +54,6 @@ const link = useLinkWhatsApp()
       :ocupado="ocupado"
       :link-whats-app="link"
       :rotulo-exemplo="config.interface.modeloExemplo"
-      :p="p"
-      :sx="sx"
       :reduzir-movimento="reduzirMovimento"
       @escolher="escolher"
       @ocupado="ocupado = $event"
