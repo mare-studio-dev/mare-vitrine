@@ -1,2 +1,123 @@
 @import "./fontes.css";
 @import "tailwindcss";
+
+/* Paleta Babitonga e fontes da vitrine (PLANO.md, decisões já tomadas). */
+@theme {
+  --color-babitonga: #0f3a4a;
+  --color-mare: #1f7a8c;
+  --color-espuma: #eef4f3;
+  --color-boia: #f2b705;
+  --color-fundo: #0a2530;
+  --color-linha: #c9dbd9;
+  --font-titulo: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-texto: "Instrument Sans Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Respiro lateral, respeitando a área segura do iPhone deitado. */
+    --g: max(5vw, 16px, env(safe-area-inset-left, 0px));
+    --gr: max(5vw, 16px, env(safe-area-inset-right, 0px));
+    --foco: var(--color-mare);
+  }
+
+  *,
+  *::before,
+  *::after {
+    min-width: 0;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-espuma);
+    color: var(--color-fundo);
+    font: 18px/1.55 var(--font-texto);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+    font-stretch: 85%;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(44px, 8vw, 96px);
+    font-weight: 800;
+  }
+
+  h2 {
+    font-size: clamp(40px, 6vw, 76px);
+    font-weight: 780;
+    max-width: 14ch;
+  }
+
+  h3 {
+    font-size: clamp(24px, 2.2vw, 30px);
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  /* Foco: Maré sobre fundo claro; Boia sobre fundo escuro ou foto. */
+  :focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 3px;
+  }
+
+  .sobre-escuro,
+  .bg-babitonga,
+  .bg-fundo {
+    --foco: var(--color-boia);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 26px;
+    border-radius: 999px;
+    border: 2px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font: 600 18px/1.2 var(--font-texto);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .btn svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+
+  .btn-wa {
+    background: var(--color-boia);
+    border-color: var(--color-boia);
+    color: var(--color-fundo);
+  }
+
+  /* Versão do cabeçalho: menor, mas ainda com 44px de alvo de toque. */
+  .btn-compacto {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+}
