@@ -90,7 +90,7 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
 }
 
 small {
-  color: var(--color-mare);
+  color: var(--color-mare-texto);
   font-weight: 600;
   font-size: 16px;
 }
@@ -106,7 +106,7 @@ small {
   border: 0;
   padding: 0;
   font: 600 18px var(--font-texto);
-  color: var(--color-mare);
+  color: var(--color-mare-texto);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
