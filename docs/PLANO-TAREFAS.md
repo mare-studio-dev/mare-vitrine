@@ -20,7 +20,7 @@
 - Todo texto, preço, segmento, contato, rótulo e `aria-label` fica em `src/config.ts`. Componentes recebem tudo por props.
 - Nunca citar MetFlix nem Artelie. Ramon Autopeças = cliente; Panificadora Pires, Fluxo e HackIFC = projetos. Brookiê fora.
 - Texto para o cliente final em português correto e completo. Commits pequenos em português, Conventional Commits.
-- Sem deploy na Vercel até a tarefa 9, e só com autorização.
+- Sem deploy até a tarefa 9, e só com autorização. Hospedagem: Cloudflare Pages (decisão de 08/12/2026: o plano Hobby da Vercel não permite uso comercial).
 - Foco visível: outline 3px **Maré sobre fundo claro** e **Boia sobre fundo escuro ou foto**. Alvos de toque ≥ 44px.
 - Sem rolagem horizontal: `document.documentElement.scrollWidth <= innerWidth` em 390 e 1280 px.
 - `?ref=`, `utm_source` e `utm_campaign` são capturados em memória (sem cookie nem storage) e **nunca entram no texto da mensagem** do WhatsApp.
@@ -179,7 +179,7 @@ Componentes `FaixaProvas`, `CardModelo` (usa `TelaModelo`; carrossel com setas S
 **Pronto quando:** a home bate com o protótipo v7 em 390 e 1280 px; nenhum texto fixo em componente; "Ver no celular grande" troca o modelo e rola até o hero.
 
 ### Task 7: `/modelos` e `/modelos/:segmento`
-Grade com filtro por pílulas; página de segmento (hero, celular, 3 itens de "o que resolve", plano sugerido, provas, WhatsApp com a mensagem do segmento); slug inexistente redireciona para `/modelos`; `vercel.json` com rewrite de SPA; vídeo de prévia só quando existir `demoUrl` (`preload="none"`, toca só visível).
+Grade com filtro por pílulas; página de segmento (hero, celular, 3 itens de "o que resolve", plano sugerido, provas, WhatsApp com a mensagem do segmento); slug inexistente redireciona para `/modelos`; SPA servida pelo Cloudflare Pages (sem `404.html` na raiz, ele devolve o `index.html`); vídeo de prévia só quando existir `demoUrl` (`preload="none"`, toca só visível).
 **Testes:** rota `/modelos/xyz` redireciona; o botão da página de segmento usa a mensagem do segmento.
 **Pronto quando:** trocar um segmento no config muda a home, `/modelos` e a rota.
 
@@ -188,7 +188,7 @@ Title e description por rota (`afterEach`, lidos do config), `og:*` com `og:loca
 **Pronto quando:** a prévia do link no WhatsApp mostra imagem, título e descrição certos.
 
 ### Task 9: deploy (só com autorização)
-Projeto `marestudio` na Vercel (conferir se o nome está livre e avisar antes de escolher outro); ponto único em `main.ts` para o analytics, que pode ler `origemAtual()` e o `data-origem` dos botões.
+Projeto `marestudio` no Cloudflare Pages (`marestudio.pages.dev`; conferir se o nome está livre e avisar antes de escolher outro). Preview a partir da `dev`, produção a partir da `main`; ponto único em `main.ts` para o analytics, que pode ler `origemAtual()` e o `data-origem` dos botões.
 
 ### Task 10: verificação antes de mandar para leads
 Lighthouse no celular ≥ 90 nas quatro notas (home e um segmento), 375 px sem rolagem lateral, teste dentro do WhatsApp, contraste AA, `alt`, teclado, reduced motion, todos os links de WhatsApp conferidos, nenhum texto fixo fora do config, nomes fictícios conferidos no Google.

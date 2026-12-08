@@ -15,7 +15,8 @@ export const config: VitrineConfig = {
   },
 
   seo: {
-    url: 'https://marestudio.vercel.app',
+    // Cloudflare Pages (plano grátis permite uso comercial; o Hobby da Vercel não).
+    url: 'https://marestudio.pages.dev',
     imagem: {
       src: '/og-image.jpg',
       alt: 'Maré Studio: sites para empresas de Joinville e região',
