@@ -47,7 +47,6 @@ export function useMare(alvo: Ref<HTMLElement | null>) {
   onMounted(medir)
   onBeforeUnmount(() => {
     if (quadro) cancelAnimationFrame(quadro)
-    if (compartilhado) Object.assign(compartilhado, { cabecalhoSolido: true, barraVisivel: true })
   })
 
   return { p, sx, reduzirMovimento }

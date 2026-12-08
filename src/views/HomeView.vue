@@ -9,9 +9,9 @@ import ListaPlanos from '../components/ListaPlanos.vue'
 import PassosComoFunciona from '../components/PassosComoFunciona.vue'
 import PerguntasFrequentes from '../components/PerguntasFrequentes.vue'
 import SecaoQuemFaz from '../components/SecaoQuemFaz.vue'
+import { useLinkWhatsApp } from '../composables/useLinkWhatsApp'
 import { useMare } from '../composables/useMare'
 import { config } from '../config'
-import { linkWhatsApp } from '../lib/whatsapp'
 
 const heroRef = ref<HTMLElement | null>(null)
 const { p, sx, reduzirMovimento } = useMare(heroRef)
@@ -39,7 +39,7 @@ function verNoCelular(slug: string) {
   })
 }
 
-const link = linkWhatsApp(config.whatsapp.numero, config.whatsapp.mensagemPadrao)
+const link = useLinkWhatsApp()
 </script>
 
 <template>
