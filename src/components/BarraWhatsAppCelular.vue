@@ -18,12 +18,15 @@ defineProps<{ linkWhatsApp: string; texto: string; visivel: boolean }>()
   right: 0;
   bottom: 0;
   z-index: 30;
-  padding: 10px var(--gr) calc(10px + env(safe-area-inset-bottom, 0px)) var(--g);
+  padding: 8px var(--gr) calc(8px + env(safe-area-inset-bottom, 0px)) var(--g);
   transition: transform 0.3s;
 }
 
+/* Mais baixa que os botões do conteúdo: a barra acompanha a página inteira. */
 .barra :deep(.btn) {
   width: 100%;
+  min-height: 48px;
+  font-size: 17px;
 }
 
 /* Só no celular; escondida até meia tela de rolagem. */

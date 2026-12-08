@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useResizeObserver } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
 import type { LinkNavegacao, ModeloExemplo, Imagem, Segmento } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
@@ -50,8 +51,34 @@ function aoFocarTitulo() {
   if (props.p > 0.3) rolarPara(false)
 }
 
+// Abaixo de 900px as pílulas ficam em cima do celular. O aparelho mantém o desenho da tela
+// (largura fixa) e só a escala diminui para caber entre as pílulas e a barra do WhatsApp:
+// assim a tela do modelo nunca fica espremida em celulares baixos.
+const fixo = ref<HTMLElement | null>(null)
+const seletorEl = ref<HTMLElement | null>(null)
+const escala = ref(1)
+const ESPACO_ACIMA = 16
+
+function ajustarEscala() {
+  const caixa = fixo.value
+  const sel = seletorEl.value
+  const cel = caixa?.querySelector<HTMLElement>('.celular')
+  if (!caixa || !sel || !cel) return
+  if (window.innerWidth >= 900) {
+    escala.value = 1
+    return
+  }
+  const margemBaixo = parseFloat(getComputedStyle(cel).marginBottom) || 0
+  const livre = caixa.clientHeight - (sel.offsetTop + sel.offsetHeight + ESPACO_ACIMA) - margemBaixo
+  escala.value = Math.max(0.4, Math.min(1, livre / cel.offsetHeight))
+}
+
+useResizeObserver(fixo, ajustarEscala)
+useResizeObserver(seletorEl, ajustarEscala)
+
 // Baixa as fotos dos outros modelos depois da carga, para a troca no celular não piscar.
 onMounted(() => {
+  ajustarEscala()
   window.setTimeout(() => {
     for (const s of props.segmentos) new Image().src = s.modeloExemplo.foto.src
   }, 1500)
@@ -59,8 +86,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <section id="hero" ref="raiz" class="hero" :style="{ '--p': p.toFixed(3), '--sx': sx }">
-    <div class="fixo">
+  <section id="hero" ref="raiz" class="hero" :style="{ '--p': p.toFixed(3), '--sx': sx, '--escala': escala.toFixed(3) }">
+    <div ref="fixo" class="fixo">
       <div class="foto">
         <img
           :src="hero.foto.src"
@@ -83,7 +110,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="seletor sobre-escuro" :class="{ ativo: seletorAtivo }" @focusin="aoFocarSeletor">
+      <div ref="seletorEl" class="seletor sobre-escuro" :class="{ ativo: seletorAtivo }" @focusin="aoFocarSeletor">
         <h2>{{ seletor.titulo }}</h2>
         <SeletorSegmento
           :segmentos="segmentos"
@@ -187,8 +214,9 @@ onMounted(() => {
 }
 
 .celular {
-  --largura-celular: max(150px, min(280px, 70vw, calc((100svh - 330px) * 0.47)));
-  transform: translateY(calc((1 - var(--p)) * 110%));
+  --largura-celular: min(260px, 66vw);
+  transform: translateY(calc((1 - var(--p)) * 110%)) scale(var(--escala, 1));
+  transform-origin: bottom center;
   pointer-events: auto;
   margin-bottom: max(3svh, 18px);
 }
@@ -219,6 +247,10 @@ onMounted(() => {
 }
 
 @media (min-width: 900px) {
+  .celular {
+    --largura-celular: min(280px, calc((100svh - 330px) * 0.47));
+  }
+
   .seletor {
     left: calc(18% + 40px);
     right: auto;
@@ -266,8 +298,12 @@ onMounted(() => {
 
 /* No celular, o aparelho para acima da barra fixa do WhatsApp. */
 @media (max-width: 720px) {
+  .seletor h2 {
+    font-size: 24px;
+  }
+
   .celular {
-    margin-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
 </style>

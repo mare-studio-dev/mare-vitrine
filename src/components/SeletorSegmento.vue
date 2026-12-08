@@ -57,23 +57,19 @@ function escolher(slug: string) {
   border-color: var(--color-boia);
 }
 
-/* No celular, as pílulas rolam na horizontal dentro do próprio contêiner. */
+/* No celular, as pílulas ficam numa grade de duas colunas: todas visíveis, sem rolagem lateral. */
 @media (max-width: 600px) {
   .pills {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    /* Espaço para o anel de foco não ser cortado pelo overflow. */
-    padding: 6px 16px 6px 6px;
-    margin: -6px calc(-1 * var(--gr) - 12px) -6px -6px;
-  }
-
-  .pills::-webkit-scrollbar {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .pill {
-    flex: none;
+    font-size: 16px;
+    padding: 8px 12px;
+    white-space: normal;
+    line-height: 1.2;
   }
 }
 </style>
