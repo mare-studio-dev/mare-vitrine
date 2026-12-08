@@ -163,6 +163,24 @@ export const config: VitrineConfig = {
     },
   ],
 
+  paginaModelos: {
+    titulo: 'Modelos de site por segmento.',
+    subtitulo:
+      'Cada modelo é o ponto de partida: a gente coloca a sua marca, as suas fotos e o seu WhatsApp. Os negócios mostrados são fictícios.',
+    rotuloFiltro: 'Filtrar modelos por segmento',
+    todos: 'Todos',
+    verPagina: 'Ver o modelo completo',
+    verAoVivo: 'Ver ao vivo',
+  },
+
+  paginaSegmento: {
+    voltar: 'Ver todos os modelos',
+    tituloResolve: 'O que o site resolve.',
+    tituloPlano: 'Plano sugerido.',
+    verPrecos: { texto: 'Ver todos os planos e preços', destino: '#precos' },
+    botaoWhatsApp: 'Chamar no WhatsApp',
+  },
+
   provas: {
     texto:
       'Somos dois desenvolvedores de Joinville. Ficamos em 2º lugar no Hackathon IFC 2026, programamos juntos na Fábrica de Software do IFC e já temos ',

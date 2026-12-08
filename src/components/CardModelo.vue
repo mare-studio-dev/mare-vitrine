@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Segmento } from '../tipos'
 import CelularModelo from './CelularModelo.vue'
+import PreviaVideo from './PreviaVideo.vue'
 
 defineProps<{
   segmento: Segmento
@@ -25,6 +26,7 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
         loading="lazy"
         decoding="async"
       />
+      <PreviaVideo v-if="segmento.previaVideo" :src="segmento.previaVideo" />
       <span class="aviso">{{ rotuloExemplo }}</span>
       <CelularModelo class="mini-celular" :modelo="segmento.modeloExemplo" :rotulo-exemplo="rotuloExemplo" tamanho="mini" />
     </div>

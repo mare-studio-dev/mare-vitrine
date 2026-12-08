@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import type { Segmento } from '../tipos'
-
-const props = defineProps<{
-  segmentos: Segmento[]
-  ativo: string
-  rotulo: string
-  bloqueado: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** Segmentos (ou qualquer opção com slug e nome, como "Todos" no filtro de /modelos). */
+    segmentos: { slug: string; nome: string }[]
+    ativo: string
+    rotulo: string
+    bloqueado?: boolean
+    /** "foto": pílulas claras sobre a foto do hero; "claro": sobre o fundo Espuma. */
+    tema?: 'foto' | 'claro'
+  }>(),
+  { bloqueado: false, tema: 'foto' },
+)
 
 const emit = defineEmits<{ escolher: [slug: string] }>()
 
@@ -17,7 +21,7 @@ function escolher(slug: string) {
 </script>
 
 <template>
-  <div class="pills" role="group" :aria-label="rotulo">
+  <div class="pills" :class="tema" role="group" :aria-label="rotulo">
     <button
       v-for="s in segmentos"
       :key="s.slug"
@@ -51,7 +55,15 @@ function escolher(slug: string) {
   backdrop-filter: blur(6px);
 }
 
-.pill[aria-pressed="true"] {
+.claro .pill {
+  border-color: var(--color-babitonga);
+  background: transparent;
+  color: var(--color-babitonga);
+  backdrop-filter: none;
+}
+
+.pill[aria-pressed="true"],
+.claro .pill[aria-pressed="true"] {
   background: var(--color-boia);
   color: var(--color-fundo);
   border-color: var(--color-boia);

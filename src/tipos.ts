@@ -49,6 +49,8 @@ export interface Segmento {
   paginaSegmento: PaginaSegmento
   /** Endereço da landing de demonstração, quando estiver no ar. */
   demoUrl?: string
+  /** Vídeo curto da demonstração (WebM com menos de 600 KB), quando existir. */
+  previaVideo?: string
 }
 
 export interface Plano {
@@ -129,6 +131,21 @@ export interface VitrineConfig {
     rotulo: string
   }
   segmentos: Segmento[]
+  paginaModelos: {
+    titulo: string
+    subtitulo: string
+    rotuloFiltro: string
+    todos: string
+    verPagina: string
+    verAoVivo: string
+  }
+  paginaSegmento: {
+    voltar: string
+    tituloResolve: string
+    tituloPlano: string
+    verPrecos: LinkNavegacao
+    botaoWhatsApp: string
+  }
   provas: {
     texto: string
     link: LinkNavegacao
