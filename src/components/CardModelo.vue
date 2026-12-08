@@ -3,16 +3,21 @@ import type { Segmento } from '../tipos'
 import CelularModelo from './CelularModelo.vue'
 import PreviaVideo from './PreviaVideo.vue'
 
-defineProps<{
-  segmento: Segmento
-  rotuloExemplo: string
-  /** Texto do botão que leva o modelo ao celular do hero (home). */
-  verNoCelular?: string
-  /** Na página /modelos, o card leva à página do segmento. */
-  destino?: string
-  textoDestino?: string
-  textoAoVivo?: string
-}>()
+withDefaults(
+  defineProps<{
+    segmento: Segmento
+    rotuloExemplo: string
+    /** Texto do botão que leva o modelo ao celular do hero (home). */
+    verNoCelular?: string
+    /** Na página /modelos, o card leva à página do segmento. */
+    destino?: string
+    textoDestino?: string
+    textoAoVivo?: string
+    /** Nível do título: 3 na home (abaixo do h2 da seção), 2 em /modelos (logo abaixo do h1). */
+    nivelTitulo?: 2 | 3
+  }>(),
+  { nivelTitulo: 3 },
+)
 
 const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
 </script>
@@ -31,7 +36,7 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
       <CelularModelo class="mini-celular" :modelo="segmento.modeloExemplo" :rotulo-exemplo="rotuloExemplo" tamanho="mini" />
     </div>
     <small>{{ segmento.nome }}</small>
-    <h3>{{ segmento.modeloExemplo.nomeNegocio }}</h3>
+    <component :is="`h${nivelTitulo}`" class="titulo-card">{{ segmento.modeloExemplo.nomeNegocio }}</component>
     <p>{{ segmento.modeloExemplo.descricao }}</p>
     <div class="acoes">
       <button v-if="verNoCelular" type="button" class="lnk" @click="emit('ver-no-celular', segmento.slug)">
@@ -46,6 +51,13 @@ const emit = defineEmits<{ 'ver-no-celular': [slug: string] }>()
 </template>
 
 <style scoped>
+/* Mesmo desenho do h3 global, valendo também quando o título é h2 (em /modelos). */
+.titulo-card {
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 700;
+  max-width: none;
+}
+
 .mc {
   scroll-snap-align: start;
   display: grid;

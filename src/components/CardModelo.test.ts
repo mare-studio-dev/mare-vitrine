@@ -18,3 +18,11 @@ test('mostra segmento, negócio fictício e o aviso de modelo de exemplo', () =>
   expect(w.text()).toContain('Pousada Maresia')
   expect(w.get('.aviso').text()).toBe('Modelo de exemplo')
 })
+
+test('nível do título segue a página (h3 na home, h2 em /modelos)', () => {
+  const home = mount(CardModelo, { props: { segmento, ...textos } })
+  expect(home.find('h3').text()).toBe('Pousada Maresia')
+  const lista = mount(CardModelo, { props: { segmento, ...textos, nivelTitulo: 2 } })
+  expect(lista.find('h2').text()).toBe('Pousada Maresia')
+  expect(lista.find('h3').exists()).toBe(false)
+})

@@ -30,6 +30,7 @@ const visiveis = computed(() =>
           v-for="s in visiveis"
           :key="s.slug"
           :segmento="s"
+          :nivel-titulo="2"
           :rotulo-exemplo="config.interface.modeloExemplo"
           :destino="`/modelos/${s.slug}`"
           :texto-destino="config.paginaModelos.verPagina"
