@@ -115,8 +115,15 @@ export interface VitrineConfig {
     mensagemPadrao: string
   }
   seo: {
+    /** Endereço público do site, sem barra no fim. */
+    url: string
     titulo: string
     descricao: string
+    /** Imagem de compartilhamento (1200×630), caminho dentro de public/. */
+    imagem: Imagem
+    /** Sufixo dos títulos das páginas internas. */
+    sufixo: string
+    modelos: { titulo: string; descricao: string }
   }
   navegacao: LinkNavegacao[]
   hero: {

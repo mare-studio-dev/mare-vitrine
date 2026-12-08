@@ -1,6 +1,6 @@
 // Todo o conteúdo da vitrine: textos, preços, segmentos e contato.
 // Para trocar um segmento, edite a lista `segmentos`; home, /modelos e a rota acompanham.
-import type { VitrineConfig } from './tipos'
+import type { VitrineConfig } from './tipos.ts'
 
 export const config: VitrineConfig = {
   marca: {
@@ -15,6 +15,19 @@ export const config: VitrineConfig = {
   },
 
   seo: {
+    url: 'https://marestudio.vercel.app',
+    imagem: {
+      src: '/og-image.jpg',
+      alt: 'Maré Studio: sites para empresas de Joinville e região',
+      largura: 1200,
+      altura: 630,
+    },
+    sufixo: ' | Maré Studio',
+    modelos: {
+      titulo: 'Modelos de site por segmento | Maré Studio',
+      descricao:
+        'Modelos de site para confeitarias, pousadas, clínicas de estética, salões e barbearias de Joinville e região.',
+    },
     titulo: 'Maré Studio: sites para empresas de Joinville e região',
     descricao:
       'Landing pages, sites e sistemas para empresas de Joinville e região. No ar em dias, com um painel para você mesmo atualizar.',

@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { config } from './config'
+import { metaDaRota } from './lib/seo'
+import { aplicarMeta } from './lib/seoNavegador'
 import HomeView from './views/HomeView.vue'
 
 const reduzirMovimento = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -30,6 +32,10 @@ router.beforeEach((to) => {
   if (to.name === 'segmento' && !config.segmentos.some((s) => s.slug === to.params.segmento)) {
     return { name: 'modelos' }
   }
+})
+
+router.afterEach((to) => {
+  aplicarMeta(metaDaRota(String(to.name), String(to.params.segmento ?? '')))
 })
 
 export default router

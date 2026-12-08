@@ -33,3 +33,15 @@ describe('rotas', () => {
     w.unmount()
   })
 })
+
+describe('SEO ao navegar', () => {
+  test('título e descrição mudam com a rota', async () => {
+    document.head.innerHTML = '<meta name="description" content="x"><meta property="og:title" content="x">'
+    await router.push('/modelos/confeitaria')
+    expect(document.title).toBe('Sites para confeitarias de Joinville | Maré Studio')
+    expect(document.querySelector('meta[name="description"]')!.getAttribute('content')).toBe(
+      config.segmentos[0].paginaSegmento.subtitulo,
+    )
+    expect(document.querySelector('meta[property="og:title"]')!.getAttribute('content')).toBe(document.title)
+  })
+})

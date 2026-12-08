@@ -1,10 +1,45 @@
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { config } from './src/config.ts'
+import { htmlComMeta, metaDaRota } from './src/lib/seo.ts'
+
+/**
+ * A prévia de link do WhatsApp não executa JavaScript: ela lê só o HTML.
+ * Este plugin preenche as metas da home no index.html e, no build, gera
+ * modelos/index.html e modelos/<slug>/index.html com o título e a descrição de cada página.
+ * A Vercel entrega esses arquivos antes do rewrite de SPA.
+ */
+function seoPorRota(): Plugin {
+  return {
+    name: 'seo-por-rota',
+    transformIndexHtml: (html) => htmlComMeta(html, metaDaRota('home')),
+    generateBundle: {
+      // Depois do plugin de HTML do Vite, para o index.html final já estar no bundle.
+      order: 'post',
+      handler(_opcoes, bundle) {
+      const indice = bundle['index.html']
+      if (!indice || indice.type !== 'asset') return
+      const html = String(indice.source)
+      const paginas = [
+        { arquivo: 'modelos/index.html', meta: metaDaRota('modelos') },
+        ...config.segmentos.map((s) => ({
+          arquivo: `modelos/${s.slug}/index.html`,
+          meta: metaDaRota('segmento', s.slug),
+        })),
+      ]
+      for (const { arquivo, meta } of paginas) {
+        this.emitFile({ type: 'asset', fileName: arquivo, source: htmlComMeta(html, meta) })
+      }
+      },
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), tailwindcss()],
+  plugins: [vue(), tailwindcss(), seoPorRota()],
   test: {
     environment: 'jsdom',
   },
