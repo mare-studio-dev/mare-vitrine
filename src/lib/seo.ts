@@ -17,12 +17,13 @@ export function metaDaRota(nome: string | undefined, slug?: string): MetaPagina 
       return {
         titulo: s.paginaSegmento.titulo.replace(/\.$/, '') + seo.sufixo,
         descricao: s.paginaSegmento.subtitulo,
-        url: `${seo.url}/modelos/${s.slug}`,
+        // Com barra final: o Cloudflare Pages serve modelos/<slug>/index.html em /modelos/<slug>/.
+        url: `${seo.url}/modelos/${s.slug}/`,
       }
     }
   }
   if (nome === 'modelos' || nome === 'segmento') {
-    return { ...seo.modelos, url: `${seo.url}/modelos` }
+    return { ...seo.modelos, url: `${seo.url}/modelos/` }
   }
   return { titulo: seo.titulo, descricao: seo.descricao, url: `${seo.url}/` }
 }
