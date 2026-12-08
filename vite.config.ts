@@ -23,15 +23,33 @@ function seoPorRota(): Plugin {
       const indice = bundle['index.html']
       if (!indice || indice.type !== 'asset') return
       const html = String(indice.source)
+      // As views de /modelos são carregadas sob demanda e o app só monta depois delas
+      // (main.ts). Sem aviso no HTML, o navegador só pediria o arquivo da view depois de
+      // rodar o JS principal: um pedido a mais em sequência antes da primeira pintura.
+      const preCarga = (view: string) => {
+        const chunk = Object.values(bundle).find(
+          (c) => c.type === 'chunk' && c.facadeModuleId?.endsWith(`/src/views/${view}.vue`),
+        )
+        if (!chunk || chunk.type !== 'chunk') return ''
+        const css = [...(chunk.viteMetadata?.importedCss ?? [])]
+        return [
+          `<link rel="modulepreload" crossorigin href="/${chunk.fileName}">`,
+          ...css.map((arquivo) => `<link rel="stylesheet" crossorigin href="/${arquivo}">`),
+        ]
+          .map((tag) => `    ${tag}\n`)
+          .join('')
+      }
+      const comPreCarga = (pagina: string, view: string) => pagina.replace('  </head>', `${preCarga(view)}  </head>`)
       const paginas = [
-        { arquivo: 'modelos/index.html', meta: metaDaRota('modelos') },
+        { arquivo: 'modelos/index.html', meta: metaDaRota('modelos'), view: 'ModelosView' },
         ...config.segmentos.map((s) => ({
           arquivo: `modelos/${s.slug}/index.html`,
           meta: metaDaRota('segmento', s.slug),
+          view: 'SegmentoView',
         })),
       ]
-      for (const { arquivo, meta } of paginas) {
-        this.emitFile({ type: 'asset', fileName: arquivo, source: htmlComMeta(html, meta) })
+      for (const { arquivo, meta, view } of paginas) {
+        this.emitFile({ type: 'asset', fileName: arquivo, source: comPreCarga(htmlComMeta(html, meta), view) })
       }
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml() })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt() })
