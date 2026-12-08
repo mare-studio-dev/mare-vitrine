@@ -101,10 +101,13 @@ const ESPACO_ACIMA = 16
 const DEITADO = '(orientation: landscape) and (max-height: 560px) and (max-width: 899px)'
 
 function medir() {
+  // Medida fracionária: offsetWidth arredonda (5% de 390px = 19,5px) e o canto
+  // desencontrava meio pixel da faixa, deixando um fio da foto à mostra.
+  const tamanho = (el: HTMLElement | null) => el?.getBoundingClientRect() ?? { width: 0, height: 0 }
   medidas = {
-    topo: cima.value?.offsetHeight ?? 0,
-    baixo: baixo.value?.offsetHeight ?? 0,
-    lado: esq.value?.offsetWidth ?? 0,
+    topo: tamanho(cima.value).height,
+    baixo: tamanho(baixo.value).height,
+    lado: tamanho(esq.value).width,
   }
   const caixa = fixo.value
   const sel = seletorEl.value
