@@ -8,7 +8,8 @@ import router from './router'
 // Guarda de onde a pessoa veio (?ref=, utm) antes de qualquer navegação interna.
 capturarOrigem(location.href)
 
-// Ponto único do analytics: passe aqui a função de envio da ferramenta escolhida.
+// Ponto único do analytics: hoje o Cloudflare Web Analytics vem do painel do Pages e não usa isto;
+// quando entrar o Plausible, passe aqui a função de envio (ver lib/analytics.ts).
 iniciarAnalytics()
 
 // Monta só com a rota resolvida. As páginas de modelos são carregadas sob demanda: montar
