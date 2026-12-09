@@ -16,12 +16,12 @@ const props = defineProps<{
 }>()
 
 const id = useId()
-const precos = reactive(props.painel.itens.map(([, preco]) => preco))
+/** O que está escrito em cada campo; o site lê daqui. */
+const textos = reactive(props.painel.itens.map(([, preco]) => String(preco)))
 /** Linha que acabou de mudar, para o realce amarelo. */
 const realce = ref<number | null>(null)
 
-function mudar(indice: number, evento: Event) {
-  precos[indice] = lerPreco((evento.target as HTMLInputElement).value)
+function mudar(indice: number) {
   realce.value = null
   requestAnimationFrame(() => (realce.value = indice))
 }
@@ -47,21 +47,21 @@ function mudar(indice: number, evento: Event) {
               :class="{ realce: realce === i }"
               @animationend="realce = null"
             >
-              <span>{{ nome }}</span><strong>{{ formatarPreco(precos[i]) }}</strong>
+              <span>{{ nome }}</span><strong>{{ formatarPreco(lerPreco(textos[i])) }}</strong>
             </div>
           </div>
         </div>
         <div class="lay adm escura">
           <h3>{{ painel.tituloPainel }}</h3>
-          <div v-for="([nome, preco], i) in painel.itens" :key="nome" class="it">
+          <div v-for="([nome], i) in painel.itens" :key="nome" class="it">
             <label :for="`${id}-${i}`">{{ nome }}</label>
             <input
               :id="`${id}-${i}`"
               type="number"
               inputmode="numeric"
               min="0"
-              :value="preco"
-              @input="mudar(i, $event)"
+              v-model="textos[i]"
+              @input="mudar(i)"
             />
           </div>
         </div>

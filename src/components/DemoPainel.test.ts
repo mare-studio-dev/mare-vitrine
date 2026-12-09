@@ -25,3 +25,10 @@ test('cada campo tem rótulo', () => {
     expect(w.find(`label[for="${input.attributes('id')}"]`).exists()).toBe(true)
   }
 })
+
+test('o campo mantém o que a pessoa digitou', async () => {
+  const w = montar()
+  const campo = w.findAll('input')[0]
+  await campo.setValue('953')
+  expect((campo.element as HTMLInputElement).value).toBe('953')
+})
