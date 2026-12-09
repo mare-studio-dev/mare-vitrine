@@ -10,6 +10,12 @@ const opcoes = [{ slug: TODOS, nome: config.paginaModelos.todos }, ...config.seg
 const visiveis = computed(() =>
   filtro.value === TODOS ? config.segmentos : config.segmentos.filter((s) => s.slug === filtro.value),
 )
+// Leitor de tela ouve só a contagem ao filtrar, não os cards inteiros de novo.
+const contagem = computed(() => {
+  const n = visiveis.value.length
+  const { contagemUm, contagemVarios } = config.paginaModelos
+  return n === 1 ? contagemUm : contagemVarios.replace('{n}', String(n))
+})
 </script>
 
 <template>
@@ -25,7 +31,8 @@ const visiveis = computed(() =>
         :rotulo="config.paginaModelos.rotuloFiltro"
         @escolher="filtro = $event"
       />
-      <div class="grade" aria-live="polite">
+      <p class="sr-only" role="status">{{ contagem }}</p>
+      <div class="grade">
         <CardModelo
           v-for="s in visiveis"
           :key="s.slug"

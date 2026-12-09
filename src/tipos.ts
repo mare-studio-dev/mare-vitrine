@@ -147,6 +147,9 @@ export interface VitrineConfig {
     todos: string
     verPagina: string
     verAoVivo: string
+    /** Anúncio para leitor de tela ao filtrar. {n} vira o número de modelos. */
+    contagemUm: string
+    contagemVarios: string
   }
   paginaSegmento: {
     voltar: string
