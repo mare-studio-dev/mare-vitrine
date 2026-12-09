@@ -92,7 +92,7 @@ li::before {
 
 .src {
   font-size: 16px;
-  color: var(--color-mare);
+  color: var(--color-mare-texto);
   margin-top: 20px;
 }
 

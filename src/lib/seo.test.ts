@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { config } from '../config'
-import { htmlComMeta, metaDaRota, tagsMeta } from './seo'
+import { htmlComMeta, metaDaRota, robotsTxt, sitemapXml, tagsMeta } from './seo'
 
 describe('metaDaRota', () => {
   test('home usa o SEO padrão', () => {
@@ -50,4 +50,21 @@ describe('tagsMeta e htmlComMeta', () => {
 test('/modelos usa a URL com barra final, que é a que o Cloudflare Pages serve', () => {
   // O Pages redireciona /modelos/pousada para /modelos/pousada/; og:url e canonical apontam para o destino final.
   expect(metaDaRota('modelos').url).toBe('https://mare-studio.pages.dev/modelos/')
+})
+
+describe('robots.txt e sitemap.xml', () => {
+  test('sitemap lista home, /modelos/ e cada segmento, com barra final', () => {
+    const xml = sitemapXml()
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true)
+    const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
+    expect(urls).toEqual([
+      'https://mare-studio.pages.dev/',
+      'https://mare-studio.pages.dev/modelos/',
+      ...config.segmentos.map((s) => `https://mare-studio.pages.dev/modelos/${s.slug}/`),
+    ])
+  })
+
+  test('robots libera tudo e aponta o sitemap', () => {
+    expect(robotsTxt()).toBe('User-agent: *\nAllow: /\n\nSitemap: https://mare-studio.pages.dev/sitemap.xml\n')
+  })
 })

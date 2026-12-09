@@ -60,3 +60,26 @@ const BLOCO = /<!-- seo:inicio -->[\s\S]*?<!-- seo:fim -->/
 export function htmlComMeta(html: string, meta: MetaPagina): string {
   return html.replace(BLOCO, `<!-- seo:inicio -->\n    ${tagsMeta(meta)}\n    <!-- seo:fim -->`)
 }
+
+/** Endereços públicos do site, com a barra final que o Pages usa (sem ela, ele redireciona). */
+function enderecosDoSite(): string[] {
+  const paginas = [
+    metaDaRota('home'),
+    metaDaRota('modelos'),
+    ...config.segmentos.map((s) => metaDaRota('segmento', s.slug)),
+  ]
+  return paginas.map((m) => m.url)
+}
+
+/** sitemap.xml gerado no build a partir do config. */
+export function sitemapXml(): string {
+  const itens = enderecosDoSite()
+    .map((url) => `  <url><loc>${url}</loc></url>`)
+    .join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${itens}\n</urlset>\n`
+}
+
+/** robots.txt: sem ele, o Pages devolvia o index.html no lugar e o Lighthouse acusava erro. */
+export function robotsTxt(): string {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${config.seo.url}/sitemap.xml\n`
+}

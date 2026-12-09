@@ -53,7 +53,7 @@ p {
 
 em {
   font-style: normal;
-  color: var(--color-mare);
+  color: var(--color-mare-texto);
   font-weight: 600;
 }
 

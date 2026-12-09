@@ -9,7 +9,7 @@ test('filtro por segmento mostra só os cards escolhidos', async () => {
   expect(w.findAll('.mc')).toHaveLength(config.segmentos.length)
   await w.findAll('.pill').find((b) => b.text() === 'Pousada')!.trigger('click')
   expect(w.findAll('.mc')).toHaveLength(1)
-  expect(w.get('.mc').text()).toContain('Pousada Maresia')
+  expect(w.get('.mc').text()).toContain('Pousada Lume do Mar')
   await w.findAll('.pill')[0].trigger('click')
   expect(w.findAll('.mc')).toHaveLength(config.segmentos.length)
 })

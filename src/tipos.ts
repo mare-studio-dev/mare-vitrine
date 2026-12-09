@@ -5,6 +5,8 @@ export interface Imagem {
   alt: string
   largura?: number
   altura?: number
+  /** Versões menores da mesma foto, no formato do atributo srcset ("/a-600.webp 600w, ..."). */
+  srcset?: string
 }
 
 export interface Link {

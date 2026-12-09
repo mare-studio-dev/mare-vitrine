@@ -5,6 +5,9 @@
 @theme {
   --color-babitonga: #0f3a4a;
   --color-mare: #1f7a8c;
+  /* Maré um pouco mais escuro, só para texto sobre fundo claro: o #1f7a8c dá 4,47:1 sobre
+     a Espuma e o contraste AA pede 4,5:1. Este dá 4,72:1. Fundos, ícones e foco seguem com o Maré. */
+  --color-mare-texto: #1d7688;
   --color-espuma: #eef4f3;
   --color-boia: #f2b705;
   --color-fundo: #0a2530;
