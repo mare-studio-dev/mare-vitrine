@@ -9,7 +9,7 @@ test('um botão por segmento, só o ativo pressionado', () => {
   const w = mount(SeletorSegmento, { props })
   const botoes = w.findAll('button')
   expect(botoes).toHaveLength(config.segmentos.length)
-  expect(botoes.map((b) => b.attributes('aria-pressed'))).toEqual(['true', 'false', 'false', 'false'])
+  expect(botoes.map((b) => b.attributes('aria-pressed'))).toEqual(config.segmentos.map((_, i) => (i === 0 ? 'true' : 'false')))
   expect(botoes[3].text()).toBe('Salão e barbearia')
 })
 

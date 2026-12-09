@@ -27,7 +27,7 @@ export const config: VitrineConfig = {
     modelos: {
       titulo: 'Modelos de site por segmento | Maré Studio',
       descricao:
-        'Modelos de site para confeitarias, pousadas, clínicas de estética, salões e barbearias de Joinville e região.',
+        'Modelos de site para confeitarias, padarias, pousadas, clínicas de estética, salões e barbearias de Joinville e região.',
     },
     titulo: 'Maré Studio: sites para empresas de Joinville e região',
     descricao:
@@ -198,6 +198,43 @@ export const config: VitrineConfig = {
           'Landing page, a partir de R$ 600. Se quiser agenda online, o sistema sai sob orçamento.',
         mensagemWhatsApp: 'Oi! Vi os modelos para salão e barbearia do Maré Studio e quero saber mais.',
       },
+    },
+    {
+      slug: 'padaria',
+      nome: 'Padaria',
+      modeloExemplo: {
+        nomeNegocio: 'Três Fornadas',
+        cor: '#1D4B5A',
+        fundo: '#F6EBD6',
+        foto: {
+          src: '/fotos/padaria.webp',
+          alt: 'Saquinho de pão de papel com o selo da padaria e dois pães saindo',
+          largura: 1200,
+          altura: 1500,
+          srcset: '/fotos/padaria-600.webp 600w, /fotos/padaria-900.webp 900w, /fotos/padaria.webp 1200w',
+        },
+        titulo: 'Pão quente três vezes por dia',
+        itens: [
+          ['Pão francês (kg)', 'R$ 16,90'],
+          ['Cuca de banana', 'R$ 32'],
+          ['Sonho de creme', 'R$ 6,50'],
+        ],
+        botao: 'Pedir pelo WhatsApp',
+        descricao: 'Horário das fornadas, cardápio com preço e pedido pelo WhatsApp.',
+      },
+      paginaSegmento: {
+        titulo: 'Sites para padarias de Joinville.',
+        subtitulo: 'Horário das fornadas, cardápio com preço e encomenda direto no seu WhatsApp.',
+        resolve: [
+          'O cliente sabe a que horas sai o pão quente antes de sair de casa.',
+          'Encomendas de cuca e salgados chegam no WhatsApp com data e quantidade.',
+          'Aparece no Google quando procuram "padaria perto de mim".',
+        ],
+        planoSugerido:
+          'Site com painel, a partir de R$ 2.500: preços e cardápio mudam sem depender de ninguém. Se preferir começar menor, a landing page sai a partir de R$ 600.',
+        mensagemWhatsApp: 'Oi! Vi os modelos para padaria do Maré Studio e quero saber mais.',
+      },
+      demoUrl: 'https://padaria-template.pages.dev',
     },
   ],
 
