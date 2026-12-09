@@ -10,7 +10,8 @@ import { htmlComMeta, metaDaRota, robotsTxt, sitemapXml } from './src/lib/seo.ts
  * Este plugin preenche as metas da home no index.html e, no build, gera
  * modelos/index.html e modelos/<slug>/index.html com o título e a descrição de cada página,
  * além de sitemap.xml e robots.txt.
- * A Vercel entrega esses arquivos antes do rewrite de SPA.
+ * O Cloudflare Pages entrega esses arquivos antes do fallback de SPA (sem a barra final,
+ * redireciona com 308 para a versão com barra).
  */
 function seoPorRota(): Plugin {
   return {
