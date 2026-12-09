@@ -52,7 +52,11 @@ function escolher(slug: string) {
   color: #fff;
   cursor: pointer;
   min-height: 44px;
-  white-space: nowrap;
+  /* Pílula curta fica numa linha só (vai inteira para a linha de baixo); um nome longo
+     demais quebra dentro da própria pílula em vez de vazar do seletor. */
+  max-width: 100%;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .tema-claro .pill {
@@ -79,8 +83,6 @@ function escolher(slug: string) {
   .pill {
     font-size: 16px;
     padding: 8px 12px;
-    white-space: normal;
-    line-height: 1.2;
   }
 }
 </style>
