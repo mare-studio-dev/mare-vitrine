@@ -8,6 +8,7 @@ describe('config da vitrine', () => {
       'pousada',
       'estetica',
       'salao-barbearia',
+      'padaria',
     ])
   })
 
