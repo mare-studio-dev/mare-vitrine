@@ -209,6 +209,8 @@ export const config: VitrineConfig = {
     todos: 'Todos',
     verPagina: 'Ver o modelo completo',
     verAoVivo: 'Ver ao vivo',
+    contagemUm: '1 modelo',
+    contagemVarios: '{n} modelos',
   },
 
   paginaSegmento: {

@@ -14,7 +14,8 @@ const props = defineProps<{ segmento: string }>()
 const dados = computed(() => config.segmentos.find((s) => s.slug === props.segmento) ?? config.segmentos[0])
 const pagina = computed(() => dados.value.paginaSegmento)
 const link = useLinkWhatsApp()
-const reduzir = computed(() => usePreferredReducedMotion().value === 'reduce')
+const movimento = usePreferredReducedMotion()
+const reduzir = computed(() => movimento.value === 'reduce')
 const textos = config.paginaSegmento
 </script>
 

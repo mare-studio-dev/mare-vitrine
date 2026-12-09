@@ -19,3 +19,13 @@ test('cada card leva à página do segmento', () => {
   const hrefs = w.findAll('.mc a').map((a) => a.attributes('href'))
   for (const s of config.segmentos) expect(hrefs).toContain(`/modelos/${s.slug}`)
 })
+
+test('ao filtrar, o leitor de tela ouve só quantos modelos aparecem', async () => {
+  const w = mount(ModelosView, { global: { plugins: [router] } })
+  expect(w.get('.grade').attributes('aria-live')).toBeUndefined()
+  const status = w.get('[role="status"]')
+  await w.findAll('.pill').find((b) => b.text() === 'Pousada')!.trigger('click')
+  expect(status.text()).toBe('1 modelo')
+  await w.findAll('.pill')[0].trigger('click')
+  expect(status.text()).toBe(`${config.segmentos.length} modelos`)
+})

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePreferredReducedMotion } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import CarrosselModelos from '../components/CarrosselModelos.vue'
 import ChamadaFinal from '../components/ChamadaFinal.vue'
 import DemoPainel from '../components/DemoPainel.vue'
@@ -28,9 +28,19 @@ function escolher(slug: string) {
   if (!ocupado.value) ativo.value = slug
 }
 
+// "Ver no celular grande" pedido no meio de uma troca: guarda o pedido e aplica quando
+// a troca termina (as pílulas ignoram cliques nessa hora, mas aqui a página já rolou).
+const pendente = ref<string | null>(null)
+watch(ocupado, (agora) => {
+  if (agora || !pendente.value) return
+  ativo.value = pendente.value
+  pendente.value = null
+})
+
 // "Ver no celular grande": troca o modelo e rola até o fim do efeito do hero.
 function verNoCelular(slug: string) {
-  escolher(slug)
+  if (ocupado.value) pendente.value = slug
+  else escolher(slug)
   const hero = heroRef.value
   if (!hero) return
   const topo = hero.getBoundingClientRect().top + window.scrollY
