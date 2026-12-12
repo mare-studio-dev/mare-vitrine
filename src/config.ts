@@ -35,7 +35,7 @@ export const config: VitrineConfig = {
   },
 
   navegacao: [
-    { texto: 'Modelos', destino: '#modelos' },
+    { texto: 'Modelos', destino: '/modelos' },
     { texto: 'Preços', destino: '#precos' },
     { texto: 'Quem somos', destino: '#quem' },
   ],
@@ -271,6 +271,8 @@ export const config: VitrineConfig = {
       'A gente parte do modelo do seu segmento e coloca a sua marca: cores, logo, fotos, textos e o seu WhatsApp. Uma landing page fica no ar em 2 a 5 dias.',
     rotuloLista: 'Modelos por segmento',
     verNoCelular: 'Ver no celular grande',
+    verPagina: 'Ver o modelo completo',
+    verTodos: { texto: 'Ver todos os modelos', destino: '/modelos' },
   },
 
   planos: {

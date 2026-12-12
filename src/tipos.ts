@@ -169,6 +169,9 @@ export interface VitrineConfig {
     subtitulo: string
     rotuloLista: string
     verNoCelular: string
+    /** Link de cada card para a página do segmento. */
+    verPagina: string
+    verTodos: LinkNavegacao
   }
   planos: {
     titulo: string
