@@ -3,6 +3,7 @@ import { useResizeObserver } from '@vueuse/core'
 import { onMounted, ref } from 'vue'
 import { useMare } from '../composables/useMare'
 import { escalaCelular, modoHero } from '../lib/mare'
+import { rotaDoDestino } from '../lib/navegacao'
 import type { Imagem, LinkNavegacao, ModeloExemplo, Segmento } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
 import CelularModelo from './CelularModelo.vue'
@@ -175,7 +176,7 @@ defineExpose({ aplicar })
         <p>{{ hero.subtitulo }}</p>
         <div class="ctas">
           <BotaoWhatsApp :texto="hero.botaoWhatsApp" :href="linkWhatsApp" posicao="hero" />
-          <RouterLink class="btn" :to="{ path: '/', hash: hero.botaoModelos.destino }">
+          <RouterLink class="btn" :to="rotaDoDestino(hero.botaoModelos.destino)">
             {{ hero.botaoModelos.texto }}
           </RouterLink>
         </div>

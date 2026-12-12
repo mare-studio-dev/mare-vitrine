@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { rotaDoDestino } from '../lib/navegacao'
 import type { LinkNavegacao } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
 import LogoMare from './LogoMare.vue'
@@ -23,7 +24,7 @@ defineProps<{
         v-for="item in navegacao"
         :key="item.destino"
         class="link"
-        :to="{ path: '/', hash: item.destino }"
+        :to="rotaDoDestino(item.destino)"
       >
         {{ item.texto }}
       </RouterLink>
