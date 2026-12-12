@@ -6,6 +6,10 @@ import HomeView from './views/HomeView.vue'
 
 const reduzirMovimento = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
+// O scroll do router usa coordenadas e ignora o scroll-padding-top do CSS: sem esta folga,
+// o título da seção fica escondido atrás do cabeçalho fixo.
+const folgaCabecalho = () => (document.querySelector('header')?.offsetHeight ?? 64) + 16
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -21,7 +25,7 @@ const router = createRouter({
   ],
   scrollBehavior(to, _from, salvo) {
     if (salvo) return salvo
-    if (to.hash) return { el: to.hash, behavior: reduzirMovimento() ? 'instant' : 'smooth' }
+    if (to.hash) return { el: to.hash, top: folgaCabecalho(), behavior: reduzirMovimento() ? 'instant' : 'smooth' }
     return { top: 0 }
   },
 })

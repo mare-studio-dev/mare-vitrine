@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { rotaDoDestino } from '../lib/navegacao'
 import type { LinkNavegacao } from '../tipos'
 
 defineProps<{ provas: { texto: string; link: LinkNavegacao; final: string } }>()
@@ -8,7 +9,7 @@ defineProps<{ provas: { texto: string; link: LinkNavegacao; final: string } }>()
   <section class="faixa escura provas">
     <div class="conteudo">
       <p class="proof">
-        {{ provas.texto }}<RouterLink :to="{ path: '/', hash: provas.link.destino }">{{ provas.link.texto }}</RouterLink>{{ provas.final }}
+        {{ provas.texto }}<RouterLink :to="rotaDoDestino(provas.link.destino)">{{ provas.link.texto }}</RouterLink>{{ provas.final }}
       </p>
     </div>
   </section>

@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { Segmento } from '../tipos'
+import { RouterLink } from 'vue-router'
+import type { LinkNavegacao, Segmento } from '../tipos'
 import CardModelo from './CardModelo.vue'
 
 const props = defineProps<{
-  modelos: { titulo: string; subtitulo: string; rotuloLista: string; verNoCelular: string }
+  modelos: {
+    titulo: string
+    subtitulo: string
+    rotuloLista: string
+    verNoCelular: string
+    verPagina: string
+    verTodos: LinkNavegacao
+  }
   segmentos: Segmento[]
   rotuloExemplo: string
   rotuloAnterior: string
@@ -65,14 +73,26 @@ function teclado(e: KeyboardEvent) {
           :segmento="s"
           :rotulo-exemplo="rotuloExemplo"
           :ver-no-celular="modelos.verNoCelular"
+          :destino="`/modelos/${s.slug}`"
+          :texto-destino="modelos.verPagina"
           @ver-no-celular="emit('ver-no-celular', $event)"
         />
       </div>
+      <RouterLink class="ver-todos" :to="modelos.verTodos.destino">{{ modelos.verTodos.texto }}</RouterLink>
     </div>
   </section>
 </template>
 
 <style scoped>
+.ver-todos {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--color-mare-texto);
+  font-weight: 600;
+}
+
 .mhead {
   display: flex;
   justify-content: space-between;

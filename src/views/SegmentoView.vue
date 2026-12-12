@@ -7,6 +7,7 @@ import ChamadaFinal from '../components/ChamadaFinal.vue'
 import FaixaProvas from '../components/FaixaProvas.vue'
 import { useLinkWhatsApp } from '../composables/useLinkWhatsApp'
 import { config } from '../config'
+import { rotaDoDestino } from '../lib/navegacao'
 
 // A rota só chega aqui com um slug que existe (o router redireciona os outros).
 const props = defineProps<{ segmento: string }>()
@@ -57,7 +58,7 @@ const textos = config.paginaSegmento
       <div class="plano">
         <h2>{{ textos.tituloPlano }}</h2>
         <p class="lede">{{ pagina.planoSugerido }}</p>
-        <RouterLink class="ver-precos" :to="{ path: '/', hash: textos.verPrecos.destino }">
+        <RouterLink class="ver-precos" :to="rotaDoDestino(textos.verPrecos.destino)">
           {{ textos.verPrecos.texto }}
         </RouterLink>
       </div>

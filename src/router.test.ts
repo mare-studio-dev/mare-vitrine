@@ -45,3 +45,19 @@ describe('SEO ao navegar', () => {
     expect(document.querySelector('meta[property="og:title"]')!.getAttribute('content')).toBe(document.title)
   })
 })
+
+describe('âncoras', () => {
+  test('a seção para logo abaixo do cabeçalho fixo, sem ficar escondida atrás dele', async () => {
+    const cabecalho = document.createElement('header')
+    Object.defineProperty(cabecalho, 'offsetHeight', { value: 64 })
+    document.body.appendChild(cabecalho)
+    type Rota = Parameters<NonNullable<typeof router.options.scrollBehavior>>[0]
+    const posicao = await router.options.scrollBehavior!(
+      router.resolve('/#precos') as unknown as Rota,
+      router.resolve('/modelos') as unknown as Rota,
+      null,
+    )
+    expect(posicao).toMatchObject({ el: '#precos', top: 80 })
+    cabecalho.remove()
+  })
+})
