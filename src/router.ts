@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { config } from './config'
 import { metaDaRota } from './lib/seo'
 import { aplicarMeta } from './lib/seoNavegador'
+import { instalarTransicaoDePagina } from './lib/transicaoPagina'
 import HomeView from './views/HomeView.vue'
 
 const reduzirMovimento = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -23,9 +24,12 @@ const router = createRouter({
     },
     { path: '/:caminho(.*)*', redirect: '/' },
   ],
-  scrollBehavior(to, _from, salvo) {
+  scrollBehavior(to, from, salvo) {
     if (salvo) return salvo
-    if (to.hash) return { el: to.hash, top: folgaCabecalho(), behavior: reduzirMovimento() ? 'instant' : 'smooth' }
+    // Vindo de outra página, a troca já é animada: a seção aparece direto no lugar.
+    const outraPagina = to.path !== from.path
+    if (to.hash)
+      return { el: to.hash, top: folgaCabecalho(), behavior: outraPagina || reduzirMovimento() ? 'instant' : 'smooth' }
     return { top: 0 }
   },
 })
@@ -41,5 +45,7 @@ router.beforeEach((to) => {
 router.afterEach((to) => {
   aplicarMeta(metaDaRota(String(to.name), String(to.params.segmento ?? '')))
 })
+
+instalarTransicaoDePagina(router)
 
 export default router

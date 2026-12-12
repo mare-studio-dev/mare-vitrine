@@ -12,6 +12,7 @@ defineProps<{ linkWhatsApp: string; texto: string; visivel: boolean }>()
 
 <style scoped>
 .barra {
+  view-transition-name: barra-whatsapp;
   display: none;
   position: fixed;
   left: 0;
