@@ -358,17 +358,17 @@ export const config: VitrineConfig = {
   equipe: {
     titulo: 'Quem faz o seu site responde o seu WhatsApp.',
     subtitulo:
-      'O Maré Studio é o Arthur e o Renan, desenvolvedores full stack de Joinville, da Fábrica de Software do IFC.',
+      'O Maré Studio é o Arthur e o Renan, desenvolvedores full stack de Joinville, da Fábrica de Software do IFC. Os dois fazem o projeto inteiro, de ponta a ponta.',
     pessoas: [
       {
         nome: 'Arthur Lanznaster',
-        texto: 'Sistemas completos, do banco de dados ao painel que você usa.',
+        texto: 'Do visual e das animações ao painel e ao sistema por trás do site.',
         foto: { src: '/fotos/arthur.webp', alt: 'Arthur Lanznaster sorrindo, de camiseta bordô' },
         portfolio: { texto: 'Ver o portfólio do Arthur', url: 'https://arthurlanznaster.vercel.app/' },
       },
       {
         nome: 'Renan de Lima',
-        texto: 'Interfaces, animações e a experiência de quem visita o seu site.',
+        texto: 'Do visual e das animações ao painel e ao sistema por trás do site.',
         foto: { src: '/fotos/renan.webp', alt: 'Renan de Lima, de camisa polo preta' },
         portfolio: {
           texto: 'Ver o portfólio do Renan',
