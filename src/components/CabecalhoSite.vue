@@ -35,6 +35,8 @@ defineProps<{
 
 <style scoped>
 header {
+  /* Fica parado durante a troca de página (lib/transicaoPagina.ts). */
+  view-transition-name: cabecalho;
   position: fixed;
   top: 0;
   left: 0;
