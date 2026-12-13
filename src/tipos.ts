@@ -185,6 +185,8 @@ export interface VitrineConfig {
   }
   planos: {
     titulo: string
+    /** Rótulo pequeno acima do nome de cada plano na seção Canais. */
+    rotuloCanal: string
     itens: Plano[]
     extras: string
   }

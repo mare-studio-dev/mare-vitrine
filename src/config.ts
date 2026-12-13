@@ -280,6 +280,7 @@ export const config: VitrineConfig = {
 
   planos: {
     titulo: 'O que a gente faz, e quanto custa.',
+    rotuloCanal: 'Canal', // TEXTO NOVO: revisar com o Arthur
     itens: [
       {
         nome: 'Landing page',
