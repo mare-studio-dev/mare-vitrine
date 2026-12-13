@@ -34,13 +34,13 @@
 
 ## PR 1: hero mais leve (branch `perf/hero-leve`)
 
-### Tarefa 0: preparar a branch
+### Task 0: preparar a branch
 
 - [ ] **Passo 1:** `git checkout dev && git pull && git checkout -b perf/hero-leve`
 - [ ] **Passo 2:** copiar o spec e este plano para `docs/superpowers/specs/2026-12-13-home-fio-condutor-design.md` e `docs/superpowers/plans/2026-12-13-home-fio-condutor-plano.md`.
 - [ ] **Passo 3:** `git add -- docs/superpowers && git commit -m "docs: spec e plano da home com fio condutor" -- docs/superpowers`
 
-### Tarefa 1: medir antes de mexer
+### Task 1: medir antes de mexer
 
 **Arquivos:** criar `scripts/medir-rolagem.js`, criar `docs/medicoes/hero.md`.
 
@@ -54,7 +54,7 @@ Snippet para colar no console (o Claude roda no Chrome do Arthur via `javascript
 - [ ] **Passo 2:** rodar 3 vezes em https://mare-studio.pages.dev no notebook do Arthur (janela maximizada) e registrar em `docs/medicoes/hero.md` a tabela "antes" (mediana das 3).
 - [ ] **Passo 3:** commit `perf: script de medição da rolagem do hero`.
 
-### Tarefa 2: escolher o vídeo que o aparelho decodifica melhor
+### Task 2: escolher o vídeo que o aparelho decodifica melhor
 
 **Arquivos:** modificar `src/lib/videoFundo.ts`, `src/lib/videoFundo.test.ts`, `src/components/HeroMare.vue`.
 
@@ -84,7 +84,7 @@ test('decodingInfo com powerEfficient false → false', async () => {
 - [ ] **Passo 4:** em `HeroMare.vue`, `agendarVideo()` aguarda `vp9Eficiente(navigator.mediaCapabilities)` antes de `mostrarVideo = true`, e o `<video>` renderiza `<source v-for="f in fontes">`.
 - [ ] **Passo 5:** `pnpm test` → PASS. Commit `perf: hero escolhe WebM só com decodificação eficiente`.
 
-### Tarefa 3: uma camada só para foto + vídeo
+### Task 3: uma camada só para foto + vídeo
 
 **Arquivos:** modificar `src/components/HeroMare.vue`, `src/components/HeroMare.test.ts`.
 
@@ -93,7 +93,7 @@ test('decodingInfo com powerEfficient false → false', async () => {
 - [ ] **Passo 3:** `aplicar()` escreve `scale(${1.08 - p * 0.08})` só no ref do `.foto`; CSS: `transform`/`will-change` saem de `.foto img, .foto video` e vão para `.foto`; `.foto` com `overflow: hidden` continua dentro de `.fixo`.
 - [ ] **Passo 4:** rodar → PASS. Commit `perf: hero escala foto e vídeo como uma camada`.
 
-### Tarefa 4: tirar a máscara do vídeo (só se a medição apontar pintura)
+### Task 4: tirar a máscara do vídeo (só se a medição apontar pintura)
 
 Fazer esta tarefa se, na Tarefa 1, o perfil mostrar quadros longos ou se, depois das Tarefas 2–3, ainda houver `quadrosLongos > 0`. Se não, pular e anotar em `docs/medicoes/hero.md`.
 
@@ -104,7 +104,7 @@ Fazer esta tarefa se, na Tarefa 1, o perfil mostrar quadros longos ou se, depois
 - [ ] **Passo 3:** remover máscara do código e dos tipos; `pnpm test && pnpm build` → PASS.
 - [ ] **Passo 4:** commit `perf: céu assado no vídeo, sem mask-image no hero`.
 
-### Tarefa 5: medir depois e abrir o PR
+### Task 5: medir depois e abrir o PR
 
 - [ ] **Passo 1:** abrir PR `perf/hero-leve → dev`; depois do deploy de preview, rodar `medirRolagem()` 3× em dev.mare-studio.pages.dev no notebook do Arthur; registrar "depois" em `docs/medicoes/hero.md`. **Pronto quando:** `quadrosLongos = 0` na mediana e o Arthur confirma rolando.
 - [ ] **Passo 2:** merge na `dev`; PR `dev → main` só com OK do Arthur.
@@ -113,7 +113,7 @@ Fazer esta tarefa se, na Tarefa 1, o perfil mostrar quadros longos ou se, depois
 
 ## PR 2: seções novas em blocos (branch `feat/secoes-home`)
 
-### Tarefa 6: Canais (planos como "canais")
+### Task 6: Canais (planos como "canais")
 
 **Arquivos:** criar `src/components/SecaoCanais.vue`, `src/components/SecaoCanais.test.ts`; modificar `src/config.ts`/`src/tipos.ts` (`planos.rotuloCanal: string`, ex. `'Canal'`).
 
@@ -131,7 +131,7 @@ Fazer esta tarefa se, na Tarefa 1, o perfil mostrar quadros longos ou se, depois
 - [ ] **Passo 3:** implementar. Cada linha é um `<li>` com um `<a href>` para o WhatsApp do plano (usar `useLinkWhatsApp` com mensagem `Oi! Quero saber mais sobre ${nome}.`) para ser focável; layout de lista (nome grande, frase, prazo e preço à direita), `extras` embaixo. Abaixo de 1024px vira cartões (pode reaproveitar estilos de `CardPlano.vue`).
 - [ ] **Passo 4:** → PASS. Commit `feat: seção Canais com os planos`.
 
-### Tarefa 7: No ar (trabalhos em linhas com acordeão)
+### Task 7: No ar (trabalhos em linhas com acordeão)
 
 **Arquivos:** criar `src/lib/noAr.ts`, `src/lib/noAr.test.ts`, `src/components/SecaoNoAr.vue`, `src/components/SecaoNoAr.test.ts`; modificar `src/tipos.ts`, `src/config.ts` (campo `segmento` em `Caso` e `Projeto`; bloco `noAr`).
 
@@ -179,7 +179,7 @@ Fazer esta tarefa se, na Tarefa 1, o perfil mostrar quadros longos ou se, depois
 - [ ] **Passo 4:** implementar. A parte aberta reaproveita `CasoDestaque.vue` (caso) e o bloco de projeto de `ListaProjetos.vue` (projeto); uma linha aberta por vez. Miniatura: `caso.imagens.celular`, `projeto.imagem`, `modeloExemplo.foto`.
 - [ ] **Passo 5:** → PASS. Commit `feat: seção No ar com clientes, projetos e modelos`.
 
-### Tarefa 8: reorganizar a home, Quem faz sem projetos, chamada final escura
+### Task 8: reorganizar a home, Quem faz sem projetos, chamada final escura
 
 **Arquivos:** modificar `src/views/HomeView.vue`, `src/views/HomeView.test.ts`, `src/components/SecaoQuemFaz.vue`, `src/components/ChamadaFinal.vue`, `src/config.ts` (`hero.botaoModelos.destino: '#no-ar'`; `chamadaFinal.grande: 'Chama no WhatsApp.'` TEXTO NOVO).
 
@@ -187,7 +187,7 @@ Fazer esta tarefa se, na Tarefa 1, o perfil mostrar quadros longos ou se, depois
 - [ ] **Passo 2:** implementar a ordem; `CarrosselModelos` sai da home (o componente continua no repo se outra view usar; se não, remover com o teste dele); `verNoCelular` e o estado `pendente` saem do `HomeView` se só o carrossel usava. `SecaoQuemFaz` deixa de renderizar casos e projetos. `ChamadaFinal`: fundo `#0A2530`, `chamadaFinal.grande` em `clamp(56px, 11vw, 168px)`, peso 700, `font-stretch: 85%`, botão do WhatsApp em Boia.
 - [ ] **Passo 3:** `pnpm test` (menos a ordem com `instagram`, que fica vermelha até a Tarefa 10). Commit `feat: nova ordem da home e chamada final escura`.
 
-### Tarefa 9: tipos e validação da resposta do Instagram
+### Task 9: tipos e validação da resposta do Instagram
 
 **Arquivos:** criar `src/lib/instagram.ts`, `src/lib/instagram.test.ts`, `public/instagram-exemplo.json`; modificar `src/tipos.ts`, `src/config.ts`.
 
@@ -224,7 +224,7 @@ export interface RespostaInstagram {
   - Aceita `imagem` relativa (`/instagram-exemplo/...` ou `/api/instagram/midia?...`) além de https.
 - [ ] **Passo 2:** → FAIL. **Passo 3:** implementar. **Passo 4:** → PASS. Commit `feat: tipos e validação do Instagram`.
 
-### Tarefa 10: seção do Instagram em faixa
+### Task 10: seção do Instagram em faixa
 
 **Arquivos:** criar `src/composables/useInstagram.ts`, `src/components/SecaoInstagram.vue`, `src/components/SecaoInstagram.test.ts`; modificar `HomeView.vue`.
 
@@ -247,7 +247,7 @@ export interface RespostaInstagram {
 
 **Antes (Arthur, logado, com o Claude guiando no Chrome):** criar o app na Meta for Developers (Business) com o produto "API do Instagram com login do Instagram", adicionar @marestudio.dev, gerar o token com `instagram_business_basic`; `wrangler pages secret put IG_TOKEN --project-name=mare-studio`; criar o KV: `wrangler kv namespace create mare-instagram` e passar o `id`.
 
-### Tarefa 11: lógica da função (pura e testada)
+### Task 11: lógica da função (pura e testada)
 
 **Arquivos:** criar `functions/lib/instagramMeta.ts`, `functions/lib/instagramMeta.test.ts`, `tsconfig.functions.json` (estende o node, `types: ["@cloudflare/workers-types"]`, `include: ["functions/**/*.ts"]`), referenciar em `tsconfig.json`; `pnpm add -D @cloudflare/workers-types`.
 
@@ -267,7 +267,7 @@ export interface RespostaInstagram {
   - `sucesso → 200 com max-age=300`.
 - [ ] **Passo 2:** `pnpm vitest run functions` → FAIL. **Passo 3:** implementar. **Passo 4:** → PASS. Commit `feat: lógica da função do Instagram`.
 
-### Tarefa 12: rotas na Cloudflare, cache, KV e renovação
+### Task 12: rotas na Cloudflare, cache, KV e renovação
 
 **Arquivos:** criar `functions/api/instagram.ts`, `functions/api/instagram/midia.ts`, `functions/lib/tokenInstagram.ts`, `functions/lib/tokenInstagram.test.ts`, `wrangler.toml`; modificar `src/config.ts` (`instagram.endpoint: '/api/instagram'`), remover `public/instagram-exemplo.json` e `public/instagram-exemplo/` (mover o JSON para fixture de teste em `src/lib/__fixtures__/instagram.json`), `docs/DEPLOY.md`.
 
@@ -291,7 +291,7 @@ export interface RespostaInstagram {
 
 ## PR 4: celular viajante no desktop (branch `feat/celular-viajante`)
 
-### Tarefa 13: paradas e telas novas do celular
+### Task 13: paradas e telas novas do celular
 
 **Arquivos:** criar `src/lib/viajante.ts`, `src/lib/viajante.test.ts`, `src/components/telas/TelaPlano.vue`, `src/components/telas/TelaConversa.vue`, `src/components/telas/TelaPerfilInstagram.vue`, `src/components/telas/Telas.test.ts`; modificar `src/config.ts`/`src/tipos.ts` (bloco `viajante`).
 
@@ -329,7 +329,7 @@ export function telaEfetiva(parada: Parada, forcada: TelaViajante | null, temIns
   - `Telas.test`: `TelaConversa passo 2 mostra as mensagens dos passos 0 a 2 e não a do 3`; `TelaPerfilInstagram com 1 post não deixa célula vazia na grade`; `TelaPlano 3 mostra 5 horários`.
 - [ ] **Passo 2:** → FAIL. **Passo 3:** implementar. **Passo 4:** → PASS. Commit `feat: paradas e telas do celular viajante`.
 
-### Tarefa 14: integrar o GSAP só no desktop
+### Task 14: integrar o GSAP só no desktop
 
 **Arquivos:** `pnpm add gsap`; criar `src/composables/useViajante.ts`, `src/composables/useViajante.test.ts`.
 
@@ -345,7 +345,7 @@ export function telaEfetiva(parada: Parada, forcada: TelaViajante | null, temIns
 - [ ] **Passo 2:** → FAIL. **Passo 3:** implementar. **Passo 4:** → PASS.
 - [ ] **Passo 5:** `pnpm build && ! grep -l ScrollTrigger dist/assets/index-*.js` (o GSAP só pode estar em chunk separado). Commit `feat: GSAP carregado só para o celular viajante`.
 
-### Tarefa 15: celular viajante na home
+### Task 15: celular viajante na home
 
 **Arquivos:** criar `src/components/CelularViajante.vue`, `src/components/CelularViajante.test.ts`; modificar `HomeView.vue`, `HeroMare.vue` (expor `retanguloCelular(): DOMRect`), `DemoPainel.vue` (prop `semSite?: boolean` e evento `itens: [[string, number][]]`), `SecaoCanais`/`SecaoNoAr` (já emitem `focar`), `SecaoInstagram` (`modo`).
 
@@ -360,7 +360,7 @@ export function telaEfetiva(parada: Parada, forcada: TelaViajante | null, temIns
 - [ ] **Passo 2:** → FAIL. **Passo 3:** implementar (frontend-design para posições, curva e tamanho; cada seção do desktop deixa espaço do lado em que o celular para). **Passo 4:** → PASS; `pnpm test && pnpm build`.
 - [ ] **Passo 5:** commit `feat: celular atravessa a home no desktop`.
 
-### Tarefa 16: verificação final e PR
+### Task 16: verificação final e PR
 
 - [ ] **Passo 1:** PR `feat/celular-viajante → dev`. No preview, no notebook do Arthur: `medirRolagem()` adaptado para a página toda (rolar do topo ao rodapé em 15 s) → `quadrosLongos = 0` na mediana de 3.
 - [ ] **Passo 2:** Lighthouse mobile da home no preview ≥ 90 (anotar no PR); screenshots 390 × 844 e 1366 × 768 de cada parada; teste com "reduzir movimento" ligado (DevTools → Rendering) mostrando a versão em blocos.
