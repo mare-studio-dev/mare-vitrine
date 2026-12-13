@@ -39,7 +39,8 @@ function ehHttps(v: unknown): v is string {
 /** https, ou caminho relativo do próprio site (nunca "//host"). */
 function ehMidia(v: unknown): v is string {
   if (typeof v !== 'string') return false
-  if (v.startsWith('/') && !v.startsWith('//')) return true
+  // "/\\host" vira "//host" nos navegadores, então também é recusado.
+  if (v.startsWith('/') && v[1] !== '/' && v[1] !== '\\') return true
   return ehHttps(v)
 }
 
@@ -50,7 +51,9 @@ function ehLinkInstagram(v: unknown): v is string {
 }
 
 function cortar(legenda: string): string {
-  return legenda.length > MAX_LEGENDA ? legenda.slice(0, MAX_LEGENDA - 1).trimEnd() + '…' : legenda
+  // Por pontos de código, para nunca partir um emoji ao meio.
+  const letras = Array.from(legenda)
+  return letras.length > MAX_LEGENDA ? letras.slice(0, MAX_LEGENDA - 1).join('').trimEnd() + '…' : legenda
 }
 
 function validarPost(p: unknown): PostInstagram | null {
@@ -92,7 +95,7 @@ export function validarResposta(json: unknown): RespostaInstagram | null {
     perfil: {
       usuario,
       foto,
-      totalPosts: typeof totalPosts === 'number' && totalPosts >= 0 ? totalPosts : validos.length,
+      totalPosts: typeof totalPosts === 'number' && Number.isInteger(totalPosts) && totalPosts >= 0 ? totalPosts : validos.length,
     },
     posts: validos.slice(0, MAX_POSTS),
   }

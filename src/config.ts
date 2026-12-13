@@ -264,7 +264,7 @@ export const config: VitrineConfig = {
   provas: {
     texto:
       'Somos dois desenvolvedores de Joinville. Ficamos em 2º lugar no Hackathon IFC 2026, programamos juntos na Fábrica de Software do IFC e já temos ',
-    link: { texto: 'sistemas no ar', destino: '#quem' },
+    link: { texto: 'sistemas no ar', destino: '#no-ar' },
     final: '.',
   },
 

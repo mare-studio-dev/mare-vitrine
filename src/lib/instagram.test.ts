@@ -74,4 +74,26 @@ describe('validarResposta', () => {
     )
     expect(r?.posts.map((p) => p.id).sort()).toEqual(['a', 'b'])
   })
+
+  test('rejeita caminho relativo com barra invertida', () => {
+    expect(validarResposta(resposta([post({ imagem: '/\\evil.com/a.jpg' })]))).toBeNull()
+  })
+
+  test('corta a legenda por pontos de código, sem partir emoji', () => {
+    const legenda = 'a'.repeat(118) + '😀😀😀'
+    const r = validarResposta(resposta([post({ legenda })]))
+    const saida = r?.posts[0].legenda ?? ''
+    expect(saida.endsWith('…')).toBe(true)
+    expect(saida).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/)
+  })
+
+  test('totalPosts precisa ser inteiro não negativo', () => {
+    const com = (totalPosts: number) => ({
+      perfil: { usuario: 'u', foto: 'https://cdn.exemplo.com/f.jpg', totalPosts },
+      posts: [post()],
+    })
+    expect(validarResposta(com(Infinity))?.perfil.totalPosts).toBe(1)
+    expect(validarResposta(com(3.5))?.perfil.totalPosts).toBe(1)
+    expect(validarResposta(com(7))?.perfil.totalPosts).toBe(7)
+  })
 })

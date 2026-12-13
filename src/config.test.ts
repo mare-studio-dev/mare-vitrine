@@ -44,4 +44,8 @@ describe('config da vitrine', () => {
       expect(fonte, caminho).not.toMatch(/from\s+['"][./]*config['"]/)
     }
   })
+
+  test('o link de sistemas no ar da faixa de provas aponta para a seção No ar', () => {
+    expect(config.provas.link.destino).toBe('#no-ar')
+  })
 })
