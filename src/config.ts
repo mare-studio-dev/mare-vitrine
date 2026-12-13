@@ -533,11 +533,14 @@ export const config: VitrineConfig = {
     url: 'https://www.instagram.com/marestudio.dev/',
     rotuloReel: 'Reel', // TEXTO NOVO: revisar com o Arthur
     rotuloPost: 'Abrir no Instagram', // TEXTO NOVO: revisar com o Arthur
+    rotuloContagemUm: 'post', // TEXTO NOVO: revisar com o Arthur
+    rotuloContagemVarios: 'posts', // TEXTO NOVO: revisar com o Arthur
   },
 
   // Telas do celular viajante no desktop.
   viajante: {
     conversa: {
+      nome: 'Maré Studio', // TEXTO NOVO: revisar com o Arthur
       // TEXTO NOVO: revisar com o Arthur
       passos: [
         [

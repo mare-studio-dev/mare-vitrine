@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { formatarPreco } from '../../lib/preco'
-import type { Imagem, Segmento, VitrineConfig } from '../../tipos'
+import { computed, reactive, useId } from 'vue'
+import type { Segmento, VitrineConfig } from '../../tipos'
 import TelaModelo from '../TelaModelo.vue'
 
 // As quatro telas da seção de planos, na ordem dos canais:
@@ -9,10 +8,14 @@ import TelaModelo from '../TelaModelo.vue'
 const props = defineProps<{
   indice: number
   segmento: Segmento
-  painel: { tituloPainel: string; foto: Imagem; itens: [string, number][] }
+  painel: { tituloPainel: string; itens: [string, number][] }
   textos: VitrineConfig['viajante']
   rotuloExemplo: string
 }>()
+
+const id = useId()
+/** Preço de cada item, só aqui na tela: nada é enviado ou guardado. */
+const precos = reactive(props.painel.itens.map(([, preco]) => String(preco)))
 
 const modelo = computed(() => props.segmento.modeloExemplo)
 const horarios = computed(() =>
@@ -31,9 +34,9 @@ const horarios = computed(() =>
 
   <div v-else-if="indice === 2" class="tela painel escura">
     <h3>{{ painel.tituloPainel }}</h3>
-    <div v-for="[nome, preco] in painel.itens" :key="nome" class="item">
-      <span>{{ nome }}</span>
-      <strong class="campo">{{ formatarPreco(preco) }}</strong>
+    <div v-for="([nome], i) in painel.itens" :key="nome" class="item">
+      <label :for="`${id}-${i}`">{{ nome }}</label>
+      <input :id="`${id}-${i}`" v-model="precos[i]" type="text" inputmode="decimal" autocomplete="off" />
     </div>
   </div>
 
@@ -110,13 +113,16 @@ h3 {
   border-top: 1px solid #fff2;
 }
 
-.campo {
-  min-width: 70px;
+input {
+  width: 84px;
+  min-height: 36px;
+  font: 600 15px var(--font-texto);
   text-align: right;
   padding: 6px 8px;
   border-radius: 8px;
   border: 1.5px solid #ffffff60;
   background: #ffffff14;
+  color: #fff;
 }
 
 .agenda {

@@ -23,6 +23,12 @@ test('TelaConversa passo 2 mostra as mensagens dos passos 0 a 2 e não a do 3', 
   expect(texto).not.toContain('Site publicado no seu domínio')
 })
 
+test('TelaConversa mostra o nome do config no cabeçalho', () => {
+  const w = mount(TelaConversa, { props: { passo: 0, textos: conversa } })
+  expect(w.get('.topo strong').text()).toBe(conversa.nome)
+  expect(w.get('.foto').text()).toBe(conversa.nome.charAt(0))
+})
+
 test('TelaConversa passo -1 mostra só o pedido de prévia', () => {
   const w = mount(TelaConversa, { props: { passo: -1, textos: conversa } })
   expect(w.findAll('.balao')).toHaveLength(1)
@@ -35,6 +41,28 @@ test('TelaPerfilInstagram com 1 post não deixa célula vazia na grade', () => {
   const celulas = w.findAll('.grade li')
   expect(celulas).toHaveLength(1)
   expect(celulas[0].find('a img').exists()).toBe(true)
+})
+
+test('TelaPerfilInstagram com totalPosts 1 diz "1 post", no singular, com o texto do config', () => {
+  const um = { perfil: { ...dados.perfil, totalPosts: 1 }, posts: [dados.posts.find((p) => p.tipo !== 'video')!] }
+  const w = mount(TelaPerfilInstagram, { props: { dados: um, textos: config.instagram } })
+  expect(w.get('.total').text()).toBe(`1 ${config.instagram.rotuloContagemUm}`)
+  expect(w.get('.total').text()).toBe('1 post')
+  const varios = { perfil: { ...dados.perfil, totalPosts: 4 }, posts: dados.posts }
+  const w2 = mount(TelaPerfilInstagram, { props: { dados: varios, textos: config.instagram } })
+  expect(w2.get('.total').text()).toBe(`4 ${config.instagram.rotuloContagemVarios}`)
+})
+
+test('TelaPerfilInstagram destaca o primeiro Reel com vídeo, mesmo no índice 2; a grade tem os outros em ordem', () => {
+  const [a, b, c, d] = dados.posts
+  const reel = { ...c, tipo: 'video' as const, video: '/instagram-exemplo/reel.mp4' }
+  const posts = [a, b, reel, d]
+  const w = mount(TelaPerfilInstagram, { props: { dados: { perfil: dados.perfil, posts }, textos: config.instagram } })
+  expect(w.findAll('video')).toHaveLength(1)
+  expect(w.get('video').attributes('src')).toBe('/instagram-exemplo/reel.mp4')
+  expect(w.get('a.reel').attributes('href')).toBe(reel.link)
+  const links = w.findAll('.grade li a').map((x) => x.attributes('href'))
+  expect(links).toEqual([a.link, b.link, d.link])
 })
 
 test('TelaPerfilInstagram só com Reel mostra o vídeo e nenhuma grade vazia', () => {
@@ -113,6 +141,20 @@ test('TelaPlano 1 é a página Sobre com foto e 3 blocos', () => {
 test('TelaPlano 2 é o mini painel com os itens do painel', () => {
   const w = montarPlano(2)
   expect(w.findAll('.item')).toHaveLength(config.painelDemo.itens.length)
+})
+
+test('TelaPlano 2: digitar um novo preço atualiza o campo', async () => {
+  const w = montarPlano(2)
+  const campos = w.findAll('input')
+  expect(campos).toHaveLength(config.painelDemo.itens.length)
+  expect(campos[0].attributes('inputmode')).toBe('decimal')
+  expect((campos[0].element as HTMLInputElement).value).toBe(String(config.painelDemo.itens[0][1]))
+  await campos[0].setValue('123')
+  expect((w.findAll('input')[0].element as HTMLInputElement).value).toBe('123')
+  expect((w.findAll('input')[1].element as HTMLInputElement).value).toBe(String(config.painelDemo.itens[1][1]))
+  // Cada campo tem rótulo acessível: o nome do item.
+  const id = campos[0].attributes('id')!
+  expect(w.get(`label[for="${id}"]`).text()).toBe(config.painelDemo.itens[0][0])
 })
 
 test('TelaPlano 3 mostra 5 horários', () => {

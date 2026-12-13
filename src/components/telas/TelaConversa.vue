@@ -4,7 +4,7 @@ import type { MensagemConversa, VitrineConfig } from '../../tipos'
 
 // Conversa de WhatsApp dentro do celular. O passo N mostra as mensagens dos passos 0 a N;
 // -1 é a parada final, só com o pedido de prévia.
-const props = defineProps<{ passo: number; textos: VitrineConfig['viajante']['conversa']; nome?: string }>()
+const props = defineProps<{ passo: number; textos: VitrineConfig['viajante']['conversa'] }>()
 
 const mensagens = computed<MensagemConversa[]>(() =>
   props.passo < 0 ? [props.textos.previa] : props.textos.passos.slice(0, props.passo + 1).flat(),
@@ -14,8 +14,8 @@ const mensagens = computed<MensagemConversa[]>(() =>
 <template>
   <div class="tela-conversa">
     <div class="topo" aria-hidden="true">
-      <span class="foto">{{ (nome ?? 'M').charAt(0) }}</span>
-      <strong>{{ nome ?? 'Maré Studio' }}</strong>
+      <span class="foto">{{ textos.nome.charAt(0) }}</span>
+      <strong>{{ textos.nome }}</strong>
     </div>
     <ol class="fio">
       <li v-for="(m, i) in mensagens" :key="`${passo}-${i}`" class="balao" :class="m.de">

@@ -4,12 +4,10 @@ import type { RespostaInstagram } from '../../lib/instagram'
 import type { VitrineConfig } from '../../tipos'
 
 // Perfil do Instagram dentro do celular: cabeçalho, o Reel em destaque e a grade do resto.
-const props = defineProps<{ dados: RespostaInstagram; textos: Pick<VitrineConfig['instagram'], 'rotuloReel' | 'rotuloPost'> }>()
+const props = defineProps<{ dados: RespostaInstagram; textos: Pick<VitrineConfig['instagram'], 'rotuloReel' | 'rotuloPost' | 'rotuloContagemUm' | 'rotuloContagemVarios'> }>()
 
-const destaque = computed(() => {
-  const primeiro = props.dados.posts[0]
-  return primeiro?.tipo === 'video' && primeiro.video ? primeiro : null
-})
+// O primeiro Reel que tem vídeo, onde estiver; sem vídeo, o post fica na grade como imagem.
+const destaque = computed(() => props.dados.posts.find((p) => p.tipo === 'video' && p.video) ?? null)
 const grade = computed(() => props.dados.posts.filter((p) => p !== destaque.value))
 const inicial = computed(() => props.dados.perfil.usuario.charAt(0).toUpperCase())
 
@@ -49,7 +47,8 @@ onBeforeUnmount(() => observador?.disconnect())
       </span>
       <div>
         <strong>@{{ dados.perfil.usuario }}</strong>
-        <span class="total">{{ dados.perfil.totalPosts }} posts</span>
+        <span class="total">{{ dados.perfil.totalPosts }}
+          {{ dados.perfil.totalPosts === 1 ? textos.rotuloContagemUm : textos.rotuloContagemVarios }}</span>
       </div>
     </header>
     <a
