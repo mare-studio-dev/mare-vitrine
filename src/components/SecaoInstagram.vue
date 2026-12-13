@@ -20,7 +20,7 @@ function falhou(id: string) {
 </script>
 
 <template>
-  <section v-if="dados" id="instagram" class="faixa instagram">
+  <section v-if="dados && (modo === 'texto' || posts.length > 0)" id="instagram" class="faixa instagram">
     <div class="conteudo">
       <h2>{{ textos.titulo }}</h2>
       <p class="sub">{{ textos.texto }}</p>
@@ -31,7 +31,7 @@ function falhou(id: string) {
         <a class="cartao" :href="p.link" target="_blank" rel="noopener">
           <img
             :src="p.imagem"
-            :alt="p.legenda"
+            :alt="p.legenda || textos.rotuloPost"
             width="320"
             height="400"
             loading="lazy"

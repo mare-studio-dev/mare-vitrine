@@ -56,3 +56,17 @@ test('modo texto não mostra a faixa, mas mostra o botão Seguir para o perfil',
   expect(seguir.attributes('target')).toBe('_blank')
   expect(seguir.attributes('rel')).toBe('noopener')
 })
+
+test('todas as imagens falham: a seção some', async () => {
+  const w = montar(dados(4))
+  for (const img of w.findAll('a.cartao img')) await img.trigger('error')
+  expect(w.find('section').exists()).toBe(false)
+  expect(w.find('.faixa-posts').exists()).toBe(false)
+})
+
+test('post sem legenda usa o rótulo do post como alt', () => {
+  const d = dados(1)
+  d.posts[0] = { ...d.posts[0], legenda: '' }
+  const w = montar(d)
+  expect(w.get('a.cartao img').attributes('alt')).toBe(config.instagram.rotuloPost)
+})
