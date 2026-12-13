@@ -47,7 +47,7 @@ export const config: VitrineConfig = {
     foto: { src: '/fotos/mar.webp', alt: 'Mar ao entardecer', largura: 2000, altura: 1125 },
     // Loop de 5 s gerado no Kling AI a partir da própria foto (marca do Kling mantida), água ampliada
     // para 1080p com Real-ESRGAN x2; entra depois da carga.
-    video: { webm: '/videos/ondas.webm', mp4: '/videos/ondas.mp4', horizonte: 0.544 },
+    video: { webm: '/videos/ondas.webm', mp4: '/videos/ondas.mp4' },
     botaoWhatsApp: 'Chamar no WhatsApp',
     botaoModelos: { texto: 'Ver modelos', destino: '#modelos' },
   },

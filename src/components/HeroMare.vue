@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMare } from '../composables/useMare'
 import { escalaCelular, modoHero } from '../lib/mare'
 import { rotaDoDestino } from '../lib/navegacao'
-import { mascaraHorizonte, videoPermitido } from '../lib/videoFundo'
+import { videoPermitido } from '../lib/videoFundo'
 import type { Imagem, LinkNavegacao, ModeloExemplo, Segmento, VideoFundo } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
 import CelularModelo from './CelularModelo.vue'
@@ -140,10 +140,7 @@ function medir() {
   aplicar(pAtual)
 }
 
-useResizeObserver(fixo, () => {
-  medir()
-  mascararVideo()
-})
+useResizeObserver(fixo, medir)
 useResizeObserver(seletorEl, medir)
 
 // Baixa as fotos dos outros modelos depois da carga, para a troca no celular não piscar.
@@ -190,20 +187,9 @@ useIntersectionObserver(raiz, ([entrada]) => {
   else v.pause()
 })
 
-/** Só a água se mexe: acima do horizonte aparece a foto em alta (o vídeo é 720p). */
-function mascararVideo() {
-  const v = video.value
-  const h = props.hero.video?.horizonte
-  if (!v || h === undefined) return
-  const m = mascaraHorizonte(h, { largura: v.clientWidth, altura: v.clientHeight })
-  v.style.maskImage = m
-  v.style.webkitMaskImage = m
-}
-
 function aoMontarVideo(el: unknown) {
   video.value = el as HTMLVideoElement | null
   if (video.value) {
-    mascararVideo()
     aplicar(pAtual)
   }
 }

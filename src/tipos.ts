@@ -15,11 +15,6 @@ export interface VideoFundo {
   webm: string
   /** MP4 (H.264), para navegadores sem WebM. */
   mp4: string
-  /**
-   * Altura do horizonte na foto (0 = topo, 1 = base). Acima dele fica a foto, nítida em alta;
-   * o vídeo (720p) só aparece da linha do mar para baixo.
-   */
-  horizonte?: number
 }
 
 export interface Link {
