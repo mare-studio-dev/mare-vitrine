@@ -83,3 +83,19 @@ test('liga reduzir movimento com o vídeo já tocando: ele sai', async () => {
   await w.setProps({ reduzirMovimento: true })
   expect(w.find('video').exists()).toBe(false)
 })
+
+test('foto some quando o vídeo está tocando', async () => {
+  vi.useFakeTimers()
+  const w = montar({ hero: comVideo })
+  // Antes de começar, a foto é o que se vê.
+  expect(w.get('.foto img').classes()).not.toContain('escondida')
+  vi.advanceTimersByTime(700)
+  await nextTick()
+  // Vídeo montado mas ainda sem tocar (carregando): a foto continua visível.
+  expect(w.get('.foto img').classes()).not.toContain('escondida')
+  await w.get('video').trigger('playing')
+  expect(w.get('.foto img').classes()).toContain('escondida')
+  // Reduzir movimento derruba o vídeo e a foto volta.
+  await w.setProps({ reduzirMovimento: true })
+  expect(w.get('.foto img').classes()).not.toContain('escondida')
+})
