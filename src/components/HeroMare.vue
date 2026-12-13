@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { useResizeObserver } from '@vueuse/core'
-import { onMounted, ref } from 'vue'
+import { useIntersectionObserver, useResizeObserver } from '@vueuse/core'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMare } from '../composables/useMare'
 import { escalaCelular, modoHero } from '../lib/mare'
 import { rotaDoDestino } from '../lib/navegacao'
-import type { Imagem, LinkNavegacao, ModeloExemplo, Segmento } from '../tipos'
+import { videoPermitido } from '../lib/videoFundo'
+import type { Imagem, LinkNavegacao, ModeloExemplo, Segmento, VideoFundo } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
 import CelularModelo from './CelularModelo.vue'
 import SeletorSegmento from './SeletorSegmento.vue'
@@ -14,6 +15,7 @@ const props = defineProps<{
     titulo: string
     subtitulo: string
     foto: Imagem
+    video?: VideoFundo
     botaoWhatsApp: string
     botaoModelos: LinkNavegacao
   }
@@ -32,6 +34,7 @@ const emit = defineEmits<{ escolher: [slug: string]; ocupado: [boolean] }>()
 const raiz = ref<HTMLElement | null>(null)
 const fixo = ref<HTMLElement | null>(null)
 const foto = ref<HTMLElement | null>(null)
+const video = ref<HTMLVideoElement | null>(null)
 const texto = ref<HTMLElement | null>(null)
 const seletorEl = ref<HTMLElement | null>(null)
 const celular = ref<HTMLElement | null>(null)
@@ -57,7 +60,9 @@ const limitar = (v: number) => Math.min(1, Math.max(0, v))
 function aplicar(p: number) {
   pAtual = p
   const { topo, baixo: b, lado } = medidas
-  if (foto.value) foto.value.style.transform = `scale(${1.08 - p * 0.08})`
+  const zoom = `scale(${1.08 - p * 0.08})`
+  if (foto.value) foto.value.style.transform = zoom
+  if (video.value) video.value.style.transform = zoom
   if (cima.value) cima.value.style.transform = `translateY(${(p - 1) * 100}%)`
   if (baixo.value) baixo.value.style.transform = `translateY(${(1 - p) * 100}%)`
   if (esq.value) esq.value.style.transform = `translateX(${(p - 1) * 100}%)`
@@ -146,6 +151,47 @@ onMounted(() => {
   }, 1500)
 })
 
+// Ondas em vídeo: a foto é o que carrega primeiro (LCP). O vídeo só entra depois da página
+// carregada, nunca com "reduzir movimento" ou economia de dados, e pausa fora da tela.
+const mostrarVideo = ref(false)
+const videoTocando = ref(false)
+let esperaVideo = 0
+
+function agendarVideo() {
+  if (!videoPermitido(props.hero.video, props.reduzirMovimento)) return
+  const iniciar = () => {
+    esperaVideo = window.setTimeout(() => (mostrarVideo.value = true), 600)
+  }
+  if (document.readyState === 'complete') iniciar()
+  else window.addEventListener('load', iniciar, { once: true })
+}
+
+onMounted(agendarVideo)
+onBeforeUnmount(() => window.clearTimeout(esperaVideo))
+
+watch(
+  () => props.reduzirMovimento,
+  (reduzir) => {
+    if (reduzir) {
+      window.clearTimeout(esperaVideo)
+      mostrarVideo.value = false
+      videoTocando.value = false
+    } else if (!mostrarVideo.value) agendarVideo()
+  },
+)
+
+useIntersectionObserver(raiz, ([entrada]) => {
+  const v = video.value
+  if (!v) return
+  if (entrada?.isIntersecting) v.play().catch(() => {})
+  else v.pause()
+})
+
+function aoMontarVideo(el: unknown) {
+  video.value = el as HTMLVideoElement | null
+  if (video.value) aplicar(pAtual)
+}
+
 defineExpose({ aplicar })
 </script>
 
@@ -162,6 +208,24 @@ defineExpose({ aplicar })
           fetchpriority="high"
           decoding="async"
         />
+        <video
+          v-if="mostrarVideo && hero.video"
+          :ref="aoMontarVideo"
+          class="ondas"
+          :class="{ tocando: videoTocando }"
+          autoplay
+          muted
+          loop
+          playsinline
+          disablepictureinpicture
+          preload="auto"
+          aria-hidden="true"
+          tabindex="-1"
+          @playing="videoTocando = true"
+        >
+          <source :src="hero.video.webm" type="video/webm" />
+          <source :src="hero.video.mp4" type="video/mp4" />
+        </video>
       </div>
 
       <!-- Faixas e cantos cor Espuma que recortam a foto em cartão (ver aplicar()). -->
@@ -246,7 +310,8 @@ defineExpose({ aplicar })
   background: linear-gradient(180deg, #0a253055 0%, #0a253000 35%, #0a2530cc 100%);
 }
 
-.foto img {
+.foto img,
+.foto video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -254,6 +319,16 @@ defineExpose({ aplicar })
   object-fit: cover;
   transform: scale(1.08);
   will-change: transform;
+}
+
+/* O vídeo aparece por cima da foto só quando já está tocando (sem quadro preto). */
+.foto video {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.foto video.tocando {
+  opacity: 1;
 }
 
 /* Faixas que entram pelas bordas: a parte da foto que sobra entre elas é o cartão. */
