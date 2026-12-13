@@ -1,0 +1,203 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import type { RespostaInstagram } from '../../lib/instagram'
+import type { VitrineConfig } from '../../tipos'
+
+// Perfil do Instagram dentro do celular: cabeçalho, o Reel em destaque e a grade do resto.
+const props = defineProps<{ dados: RespostaInstagram; textos: Pick<VitrineConfig['instagram'], 'rotuloReel' | 'rotuloPost'> }>()
+
+const destaque = computed(() => {
+  const primeiro = props.dados.posts[0]
+  return primeiro?.tipo === 'video' && primeiro.video ? primeiro : null
+})
+const grade = computed(() => props.dados.posts.filter((p) => p !== destaque.value))
+const inicial = computed(() => props.dados.perfil.usuario.charAt(0).toUpperCase())
+
+/** Sobra de 1 ou 2 posts na última linha: as células se esticam, sem buraco. */
+function classe(i: number): string {
+  const resto = grade.value.length % 3
+  const ultimas = grade.value.length - i
+  if (resto === 1 && ultimas === 1) return 'larga'
+  if (resto === 2 && ultimas <= 2) return 'meia'
+  return ''
+}
+
+const video = ref<HTMLVideoElement | null>(null)
+let observador: IntersectionObserver | null = null
+
+onMounted(() => {
+  // Sem IntersectionObserver (jsdom, navegador antigo), o vídeo fica parado na capa.
+  if (!video.value || typeof IntersectionObserver === 'undefined') return
+  observador = new IntersectionObserver(([e]) => {
+    const v = video.value
+    if (!v) return
+    if (e.isIntersecting) v.play?.()?.catch?.(() => {})
+    else v.pause?.()
+  })
+  observador.observe(video.value)
+})
+
+onBeforeUnmount(() => observador?.disconnect())
+</script>
+
+<template>
+  <div class="tela-ig">
+    <header class="cab">
+      <span class="avatar">
+        <img v-if="dados.perfil.foto" :src="dados.perfil.foto" alt="" referrerpolicy="no-referrer" />
+        <template v-else>{{ inicial }}</template>
+      </span>
+      <div>
+        <strong>@{{ dados.perfil.usuario }}</strong>
+        <span class="total">{{ dados.perfil.totalPosts }} posts</span>
+      </div>
+    </header>
+    <a
+      v-if="destaque"
+      class="reel"
+      :href="destaque.link"
+      target="_blank"
+      rel="noopener"
+      :aria-label="destaque.legenda || textos.rotuloReel"
+    >
+      <video
+        ref="video"
+        :src="destaque.video"
+        :poster="destaque.imagem"
+        muted
+        loop
+        playsinline
+        preload="none"
+      />
+      <span class="selo">{{ textos.rotuloReel }}</span>
+    </a>
+    <ul v-if="grade.length" class="grade">
+      <li v-for="(p, i) in grade" :key="p.id" :class="classe(i)">
+        <a
+          :href="p.link"
+          target="_blank"
+          rel="noopener"
+          :aria-label="p.legenda || textos.rotuloPost"
+        >
+          <img :src="p.imagem" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        </a>
+      </li>
+    </ul>
+  </div>
+</template>
+
+<style scoped>
+.tela-ig {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--color-fundo);
+  color: #fff;
+  padding: 44px 0 0;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.tela-ig::-webkit-scrollbar {
+  display: none;
+}
+
+.cab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 12px;
+}
+
+.cab > div {
+  display: grid;
+}
+
+.total {
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-mare);
+  font: 700 19px var(--font-titulo);
+  border: 2px solid var(--color-boia);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reel {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 2px;
+  background: var(--color-babitonga);
+}
+
+.reel video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.selo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-boia);
+  color: var(--color-fundo);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+}
+
+.grade li {
+  grid-column: span 2;
+  aspect-ratio: 1;
+}
+
+.grade li.meia {
+  grid-column: span 3;
+}
+
+.grade li.larga {
+  grid-column: span 6;
+  aspect-ratio: 4 / 5;
+}
+
+.grade a,
+.grade img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.grade img {
+  object-fit: cover;
+  background: var(--color-babitonga);
+}
+</style>
