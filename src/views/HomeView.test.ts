@@ -28,6 +28,7 @@ function montar() {
         DemoPainel: secao('DemoPainel', 'painel'),
         PassosComoFunciona: secao('PassosComoFunciona', 'passos'),
         SecaoQuemFaz: secao('SecaoQuemFaz', 'quem'),
+        SecaoInstagram: secao('SecaoInstagram', 'instagram'),
         PerguntasFrequentes: secao('PerguntasFrequentes', 'perguntas'),
         ChamadaFinal: secao('ChamadaFinal', 'contato'),
       },
@@ -39,7 +40,7 @@ test('ordem das seções da home', () => {
   const ids = montar()
     .findAll('section')
     .map((s) => s.attributes('id'))
-  expect(ids).toEqual(['hero', 'provas', 'precos', 'no-ar', 'painel', 'passos', 'quem', 'perguntas', 'contato'])
+  expect(ids).toEqual(['hero', 'provas', 'precos', 'no-ar', 'painel', 'passos', 'quem', 'instagram', 'perguntas', 'contato'])
 })
 
 test('cliques nas pílulas durante a troca continuam ignorados', async () => {

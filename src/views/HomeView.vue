@@ -8,8 +8,10 @@ import HeroMare from '../components/HeroMare.vue'
 import PassosComoFunciona from '../components/PassosComoFunciona.vue'
 import PerguntasFrequentes from '../components/PerguntasFrequentes.vue'
 import SecaoCanais from '../components/SecaoCanais.vue'
+import SecaoInstagram from '../components/SecaoInstagram.vue'
 import SecaoNoAr from '../components/SecaoNoAr.vue'
 import SecaoQuemFaz from '../components/SecaoQuemFaz.vue'
+import { useInstagram } from '../composables/useInstagram'
 import { useLinkWhatsApp } from '../composables/useLinkWhatsApp'
 import { config } from '../config'
 import { listaNoAr } from '../lib/noAr'
@@ -30,6 +32,10 @@ function escolher(slug: string) {
 
 const trabalhos = listaNoAr(config)
 const link = useLinkWhatsApp()
+
+// A busca só começa quando a âncora vazia chega perto da tela; sem dados, a seção some.
+const ancoraInstagram = ref<HTMLElement | null>(null)
+const { dados: dadosInstagram } = useInstagram(ancoraInstagram, config.instagram.endpoint)
 </script>
 
 <template>
@@ -52,6 +58,8 @@ const link = useLinkWhatsApp()
   <DemoPainel :painel="config.painelDemo" />
   <PassosComoFunciona :passos="config.passos" />
   <SecaoQuemFaz :equipe="config.equipe" />
+  <div ref="ancoraInstagram" aria-hidden="true"></div>
+  <SecaoInstagram :textos="config.instagram" :dados="dadosInstagram" modo="faixa" />
   <PerguntasFrequentes :perguntas="config.perguntas" />
   <ChamadaFinal :chamada="config.chamadaFinal" :link-whats-app="link" />
 </template>
