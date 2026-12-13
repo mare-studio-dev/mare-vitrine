@@ -84,7 +84,7 @@ withDefaults(
   top: calc(52% - 64px);
   z-index: 2;
   color: #fff;
-  font: 800 23px/1.02 var(--font-titulo);
+  font: 700 23px/1.02 var(--font-titulo);
   font-stretch: 85%;
   letter-spacing: -0.02em;
 }

@@ -12,7 +12,7 @@
   --color-boia: #f2b705;
   --color-fundo: #0a2530;
   --color-linha: #c9dbd9;
-  --font-titulo: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-titulo: "Instrument Sans Variable", system-ui, sans-serif;
   --font-texto: "Instrument Sans Variable", system-ui, sans-serif;
 }
 
@@ -46,18 +46,19 @@
     font-family: var(--font-titulo);
     font-stretch: 85%;
     line-height: 1.02;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
     margin: 0;
   }
 
   h1 {
     font-size: clamp(44px, 8vw, 96px);
-    font-weight: 800;
+    font-weight: 700;
   }
 
   h2 {
     font-size: clamp(40px, 6vw, 76px);
-    font-weight: 780;
+    font-weight: 700;
     max-width: 14ch;
   }
 
