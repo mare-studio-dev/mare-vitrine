@@ -386,9 +386,19 @@ export const config: VitrineConfig = {
     titulo: 'Coisas que a gente já colocou no ar.',
   },
 
+  // TEXTO NOVO: revisar com o Arthur
+  noAr: {
+    titulo: 'No ar',
+    subtitulo: 'Clientes, projetos e modelos que a gente já fez.',
+    rotulos: { cliente: 'Cliente', projeto: 'Projeto', modelo: 'Modelo' },
+    abrir: 'Ver detalhes',
+    verModelo: 'Ver o modelo completo',
+  },
+
   casos: [
     {
       nome: 'Ramon Autopeças',
+      segmento: 'Autopeças', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Vitrine digital de uma loja de autopeças, com o catálogo sincronizado com a loja oficial no Mercado Livre.',
       itens: [
@@ -417,6 +427,7 @@ export const config: VitrineConfig = {
     },
     {
       nome: 'Panificadora Pires',
+      segmento: 'Padaria', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Pedido antecipado para a padaria. O cliente escolhe o lanche pelo celular, paga e só retira no balcão mostrando um QR Code.',
       itens: [
@@ -447,6 +458,7 @@ export const config: VitrineConfig = {
   projetos: [
     {
       nome: 'Fluxo',
+      segmento: 'Gestão de projetos', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Gestão de projetos com Kanban, chat, reuniões e arquivos, feita em 24 horas e apresentada na SoftExpert.',
       contexto: '2º lugar no Hackathon IFC 2026.',
@@ -459,6 +471,7 @@ export const config: VitrineConfig = {
     },
     {
       nome: 'HackIFC',
+      segmento: 'Hackathons', // TEXTO NOVO: revisar com o Arthur
       descricao: 'Plataforma de hackathons do IFC, da inscrição das equipes à avaliação dos projetos.',
       imagem: {
         src: '/fotos/hackifc-desktop.webp',
