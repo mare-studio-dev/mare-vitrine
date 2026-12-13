@@ -252,6 +252,18 @@ export interface VitrineConfig {
     texto: string
     botao: string
   }
+  /** Seção do Instagram. */
+  instagram: {
+    /** Endereço que devolve a RespostaInstagram. */
+    endpoint: string
+    usuario: string
+    titulo: string
+    texto: string
+    botao: string
+    url: string
+    rotuloReel: string
+    rotuloPost: string
+  }
   rodape: {
     textoWhatsApp: string
   }

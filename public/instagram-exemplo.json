@@ -1,0 +1,41 @@
+{
+  "perfil": {
+    "usuario": "marestudio.dev",
+    "foto": "/instagram-exemplo/perfil.webp",
+    "totalPosts": 4
+  },
+  "posts": [
+    {
+      "id": "exemplo-reel",
+      "tipo": "video",
+      "imagem": "/instagram-exemplo/reel-motion.webp",
+      "link": "https://www.instagram.com/marestudio.dev/reel/Dg3yOWkJlik/",
+      "legenda": "Um site da Maré Studio ganhando movimento, do rascunho à tela do celular.",
+      "data": "2026-12-13T02:17:00-03:00"
+    },
+    {
+      "id": "exemplo-projetos-reais",
+      "tipo": "carrossel",
+      "imagem": "/instagram-exemplo/post3-projetos-reais.webp",
+      "link": "https://www.instagram.com/marestudio.dev/p/Dg31cWaG9tr/",
+      "legenda": "Projetos reais: sites que já estão no ar, feitos para negócios de Joinville e região.",
+      "data": "2026-12-13T02:45:00-03:00"
+    },
+    {
+      "id": "exemplo-quem-somos",
+      "tipo": "carrossel",
+      "imagem": "/instagram-exemplo/post1-quem-somos.webp",
+      "link": "https://www.instagram.com/marestudio.dev/p/Dg313Bnmywy/",
+      "legenda": "Quem somos: a Maré Studio faz sites simples, bonitos e rápidos para pequenos negócios.",
+      "data": "2026-12-13T02:49:00-03:00"
+    },
+    {
+      "id": "exemplo-3-jeitos",
+      "tipo": "carrossel",
+      "imagem": "/instagram-exemplo/post2-3-jeitos.webp",
+      "link": "https://www.instagram.com/marestudio.dev/p/Dg5RS9yG4ye/",
+      "legenda": "3 jeitos de ter seu site: do modelo pronto ao projeto feito sob medida.",
+      "data": "2026-12-13T13:07:00-03:00"
+    }
+  ]
+}

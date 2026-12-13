@@ -523,6 +523,18 @@ export const config: VitrineConfig = {
     botao: 'Chamar no WhatsApp',
   },
 
+  // Exemplo em /instagram-exemplo.json: dados de exemplo, não são posts atuais. Vira '/api/instagram' na Tarefa 12.
+  instagram: {
+    endpoint: '/instagram-exemplo.json',
+    usuario: 'marestudio.dev',
+    titulo: 'Acompanhe o estúdio no Instagram.', // TEXTO NOVO: revisar com o Arthur
+    texto: 'Bastidores, modelos novos e sites saindo do forno.', // TEXTO NOVO: revisar com o Arthur
+    botao: 'Seguir @marestudio.dev', // TEXTO NOVO: revisar com o Arthur
+    url: 'https://www.instagram.com/marestudio.dev/',
+    rotuloReel: 'Reel', // TEXTO NOVO: revisar com o Arthur
+    rotuloPost: 'Abrir no Instagram', // TEXTO NOVO: revisar com o Arthur
+  },
+
   rodape: {
     textoWhatsApp: 'WhatsApp (47) 99951-8848',
   },
