@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import exemplo from '../../public/instagram-exemplo.json'
+import exemplo from './__fixtures__/instagram.json'
 import { validarResposta } from './instagram'
 
 const post = (extra: Record<string, unknown> = {}) => ({

@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ref } from 'vue'
-import exemplo from '../../public/instagram-exemplo.json'
+import exemplo from '../lib/__fixtures__/instagram.json'
 import { useInstagram } from './useInstagram'
 
 let aoCruzar: (e: { isIntersecting: boolean }[]) => void = () => {}

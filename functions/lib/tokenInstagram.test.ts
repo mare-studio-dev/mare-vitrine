@@ -1,0 +1,78 @@
+import { describe, expect, it, vi } from 'vitest'
+import { tokenAtual } from './tokenInstagram'
+import type { Env } from './tokenInstagram'
+
+const DIA = 86_400_000
+const AGORA = 1_800_000_000_000
+
+function kvFalso(inicial: Record<string, string> = {}) {
+  const dados = new Map(Object.entries(inicial))
+  const kv = {
+    get: vi.fn(async (k: string) => dados.get(k) ?? null),
+    put: vi.fn(async (k: string, v: string) => {
+      dados.set(k, v)
+    }),
+  }
+  return { kv, dados }
+}
+
+function montar(inicial: Record<string, string> = {}) {
+  const { kv, dados } = kvFalso(inicial)
+  const env = { IG_TOKEN: 'token-do-segredo', IG_KV: kv } as unknown as Env
+  const agendadas: Promise<unknown>[] = []
+  const aoRenovar = (p: Promise<unknown>) => void agendadas.push(p)
+  return { env, kv, dados, agendadas, aoRenovar }
+}
+
+const respostaRenovacao = (token: string, expires_in: number) =>
+  vi.fn(async () => new Response(JSON.stringify({ access_token: token, expires_in }), { status: 200 })) as unknown as typeof fetch
+
+describe('tokenAtual', () => {
+  it('KV vazio: usa IG_TOKEN e agenda renovação', async () => {
+    const { env, agendadas, aoRenovar } = montar()
+    const f = respostaRenovacao('novo', 5_184_000)
+    const token = await tokenAtual(env, AGORA, f, aoRenovar)
+    expect(token).toBe('token-do-segredo')
+    expect(agendadas).toHaveLength(1)
+    await Promise.all(agendadas)
+    const url = (f as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as string
+    expect(url).toContain('https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token')
+    expect(url).toContain('access_token=token-do-segredo')
+  })
+
+  it('KV com 30 dias de folga: usa o do KV e não renova', async () => {
+    const { env, agendadas, aoRenovar } = montar({
+      'ig:token': JSON.stringify({ token: 'do-kv', expiraEm: AGORA + 30 * DIA }),
+    })
+    const f = respostaRenovacao('novo', 1)
+    expect(await tokenAtual(env, AGORA, f, aoRenovar)).toBe('do-kv')
+    expect(agendadas).toHaveLength(0)
+    expect(f).not.toHaveBeenCalled()
+  })
+
+  it('renovação grava token novo e expiraEm = agora + expires_in*1000', async () => {
+    const { env, dados, agendadas, aoRenovar } = montar()
+    await tokenAtual(env, AGORA, respostaRenovacao('novo', 5_184_000), aoRenovar)
+    await Promise.all(agendadas)
+    expect(JSON.parse(dados.get('ig:token')!)).toEqual({ token: 'novo', expiraEm: AGORA + 5_184_000_000 })
+  })
+
+  it('renovação que falha mantém o token antigo', async () => {
+    const { env, dados, agendadas, aoRenovar } = montar({
+      'ig:token': JSON.stringify({ token: 'antigo', expiraEm: AGORA + 2 * DIA }),
+    })
+    const falha = vi.fn(async () => new Response('erro', { status: 400 })) as unknown as typeof fetch
+    expect(await tokenAtual(env, AGORA, falha, aoRenovar)).toBe('antigo')
+    await expect(Promise.all(agendadas)).resolves.toBeDefined()
+    expect(JSON.parse(dados.get('ig:token')!).token).toBe('antigo')
+  })
+
+  it('renovação que lança erro de rede não rejeita a promessa agendada', async () => {
+    const { env, agendadas, aoRenovar } = montar()
+    const rede = vi.fn(async () => {
+      throw new Error('rede')
+    }) as unknown as typeof fetch
+    await tokenAtual(env, AGORA, rede, aoRenovar)
+    await expect(Promise.all(agendadas)).resolves.toBeDefined()
+  })
+})

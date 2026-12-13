@@ -523,9 +523,9 @@ export const config: VitrineConfig = {
     botao: 'Chamar no WhatsApp',
   },
 
-  // Exemplo em /instagram-exemplo.json: dados de exemplo, não são posts atuais. Vira '/api/instagram' na Tarefa 12.
+  // Posts em tempo real pela Cloudflare Pages Function (functions/api/instagram.ts).
   instagram: {
-    endpoint: '/instagram-exemplo.json',
+    endpoint: '/api/instagram',
     usuario: 'marestudio.dev',
     titulo: 'Acompanhe o estúdio no Instagram.', // TEXTO NOVO: revisar com o Arthur
     texto: 'Bastidores, modelos novos e sites saindo do forno.', // TEXTO NOVO: revisar com o Arthur
