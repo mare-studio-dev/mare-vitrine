@@ -87,6 +87,16 @@ describe('validarResposta', () => {
     expect(saida).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/)
   })
 
+  test('perfil sem foto continua válido', () => {
+    const base = resposta([post()])
+    const r = validarResposta({ ...base, perfil: { usuario: 'u', totalPosts: 4 } })
+    expect(r).not.toBeNull()
+    expect(r?.perfil.foto).toBeUndefined()
+    const invalida = validarResposta({ ...base, perfil: { usuario: 'u', foto: '', totalPosts: 4 } })
+    expect(invalida).not.toBeNull()
+    expect(invalida?.perfil.foto).toBeUndefined()
+  })
+
   test('totalPosts precisa ser inteiro não negativo', () => {
     const com = (totalPosts: number) => ({
       perfil: { usuario: 'u', foto: 'https://cdn.exemplo.com/f.jpg', totalPosts },

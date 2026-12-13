@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { hostPermitido, montarResposta, precisaRenovar, responderInstagram } from './instagramMeta'
 import type { MidiaMeta, PerfilMeta } from './instagramMeta'
+import type { RespostaInstagram } from '../../src/lib/instagram'
 
 const perfil: PerfilMeta = {
   username: 'marestudio.dev',
@@ -45,7 +46,7 @@ const midias: MidiaMeta[] = [
 describe('montarResposta', () => {
   it('IMAGE, VIDEO e CAROUSEL_ALBUM viram imagem, video e carrossel', () => {
     const r = montarResposta(perfil, midias, proxy)
-    expect(r.perfil).toEqual({ usuario: 'marestudio.dev', foto: proxy(perfil.profile_picture_url), totalPosts: 7 })
+    expect(r.perfil).toEqual({ usuario: 'marestudio.dev', foto: proxy(perfil.profile_picture_url!), totalPosts: 7 })
     expect(r.posts).toEqual([
       {
         id: '1',
@@ -91,6 +92,23 @@ describe('montarResposta', () => {
     expect(r.posts.find((p) => p.id === '8')?.imagem).toBe(proxy('https://scontent.cdninstagram.com/capa.jpg'))
   })
 
+  it('sem foto de perfil → 200 sem foto', async () => {
+    const semFoto = { username: 'marestudio.dev', media_count: 7 } as unknown as PerfilMeta
+    const r = montarResposta(semFoto, midias, proxy)
+    expect('foto' in r.perfil).toBe(false)
+    const resposta = await responderInstagram({
+      token: async () => 't',
+      fetch: (async (url: string) =>
+        new Response(JSON.stringify(String(url).includes('/me/media') ? { data: midias } : semFoto), {
+          status: 200,
+        })) as unknown as typeof fetch,
+    })
+    expect(resposta.status).toBe(200)
+    const corpo = (await resposta.json()) as RespostaInstagram
+    expect(corpo.perfil.foto).toBeUndefined()
+    expect(corpo.posts.length).toBe(3)
+  })
+
   it('tipo desconhecido é descartado', () => {
     const r = montarResposta(perfil, [{ ...midias[0], id: 'x', media_type: 'STORY' }, midias[0]], proxy)
     expect(r.posts.map((p) => p.id)).toEqual(['1'])
@@ -119,6 +137,13 @@ describe('hostPermitido', () => {
     expect(hostPermitido('https://evilcdninstagram.com/')).toBe(false)
     expect(hostPermitido('https://user@evil.com@x.cdninstagram.com.evil.com/')).toBe(false)
     expect(hostPermitido('nao e url')).toBe(false)
+  })
+  it('recusa porta, credenciais e host com ponto final; ignora maiúsculas', () => {
+    expect(hostPermitido('https://a.cdninstagram.com:8443/x')).toBe(false)
+    expect(hostPermitido('https://x@evil.com/')).toBe(false)
+    expect(hostPermitido('https://user:pw@a.cdninstagram.com/x')).toBe(false)
+    expect(hostPermitido('https://A.CDNINSTAGRAM.COM/x')).toBe(true)
+    expect(hostPermitido('https://a.cdninstagram.com./x')).toBe(false)
   })
 })
 

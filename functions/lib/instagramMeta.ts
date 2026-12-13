@@ -11,7 +11,7 @@ const DEZ_DIAS_MS = 10 * 86_400_000
 
 export interface PerfilMeta {
   username: string
-  profile_picture_url: string
+  profile_picture_url?: string
   media_count: number
 }
 
@@ -68,7 +68,7 @@ export function montarResposta(
   return {
     perfil: {
       usuario: perfil.username,
-      foto: perfil.profile_picture_url ? urlMidia(perfil.profile_picture_url) : '',
+      ...(perfil.profile_picture_url ? { foto: urlMidia(perfil.profile_picture_url) } : {}),
       totalPosts: perfil.media_count,
     },
     posts: midias.map((m) => montarPost(m, urlMidia)).filter((p): p is PostInstagram => p !== null),
@@ -88,7 +88,7 @@ export function hostPermitido(url: string): boolean {
   } catch {
     return false
   }
-  if (u.protocol !== 'https:') return false
+  if (u.protocol !== 'https:' || u.port !== '' || u.username !== '' || u.password !== '') return false
   return u.hostname.endsWith('.cdninstagram.com') || u.hostname.endsWith('.fbcdn.net')
 }
 

@@ -15,7 +15,7 @@ export interface PostInstagram {
 }
 
 export interface RespostaInstagram {
-  perfil: { usuario: string; foto: string; totalPosts: number }
+  perfil: { usuario: string; foto?: string; totalPosts: number }
   posts: PostInstagram[]
 }
 
@@ -79,7 +79,7 @@ function validarPost(p: unknown): PostInstagram | null {
 export function validarResposta(json: unknown): RespostaInstagram | null {
   if (!ehObjeto(json) || !ehObjeto(json.perfil) || !Array.isArray(json.posts)) return null
   const { usuario, foto, totalPosts } = json.perfil
-  if (typeof usuario !== 'string' || usuario === '' || !ehMidia(foto)) return null
+  if (typeof usuario !== 'string' || usuario === '') return null
 
   const validos = json.posts
     .map(validarPost)
@@ -94,7 +94,8 @@ export function validarResposta(json: unknown): RespostaInstagram | null {
   return {
     perfil: {
       usuario,
-      foto,
+      // A foto de perfil é opcional: a Meta pode omiti-la, e isso não derruba a seção.
+      ...(ehMidia(foto) ? { foto } : {}),
       totalPosts: typeof totalPosts === 'number' && Number.isInteger(totalPosts) && totalPosts >= 0 ? totalPosts : validos.length,
     },
     posts: validos.slice(0, MAX_POSTS),
