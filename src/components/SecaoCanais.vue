@@ -82,9 +82,6 @@ function saiuDaLista(e: FocusEvent) {
 .canal {
   border: 1px solid #ffffff40;
   border-radius: 24px;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
 }
 
 .linha {
@@ -249,15 +246,5 @@ function saiuDaLista(e: FocusEvent) {
     box-shadow: 0 0 0 3px var(--color-boia);
   }
 
-  .linha {
-    transition: padding 0.2s ease;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .canal,
-  .linha {
-    transition: none;
-  }
 }
 </style>

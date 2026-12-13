@@ -24,7 +24,7 @@ export interface Link {
 
 export interface LinkNavegacao {
   texto: string
-  /** Âncora (#modelos) ou rota (/modelos). */
+  /** Âncora (#no-ar) ou rota (/modelos). */
   destino: string
 }
 
@@ -247,10 +247,10 @@ export interface VitrineConfig {
     itens: Pergunta[]
   }
   chamadaFinal: {
+    grande: string
     titulo: string
     texto: string
     botao: string
-    foto: Imagem
   }
   rodape: {
     textoWhatsApp: string

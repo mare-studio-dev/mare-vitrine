@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { usePreferredReducedMotion } from '@vueuse/core'
-import { computed, ref, watch } from 'vue'
-import CarrosselModelos from '../components/CarrosselModelos.vue'
+import { computed, ref } from 'vue'
 import ChamadaFinal from '../components/ChamadaFinal.vue'
 import DemoPainel from '../components/DemoPainel.vue'
 import FaixaProvas from '../components/FaixaProvas.vue'
 import HeroMare from '../components/HeroMare.vue'
-import ListaPlanos from '../components/ListaPlanos.vue'
 import PassosComoFunciona from '../components/PassosComoFunciona.vue'
 import PerguntasFrequentes from '../components/PerguntasFrequentes.vue'
+import SecaoCanais from '../components/SecaoCanais.vue'
+import SecaoNoAr from '../components/SecaoNoAr.vue'
 import SecaoQuemFaz from '../components/SecaoQuemFaz.vue'
 import { useLinkWhatsApp } from '../composables/useLinkWhatsApp'
 import { config } from '../config'
+import { listaNoAr } from '../lib/noAr'
 
-const heroRef = ref<HTMLElement | null>(null)
 const movimento = usePreferredReducedMotion()
 const reduzirMovimento = computed(() => movimento.value === 'reduce')
 
@@ -28,66 +28,30 @@ function escolher(slug: string) {
   if (!ocupado.value) ativo.value = slug
 }
 
-// "Ver no celular grande" pedido no meio de uma troca: guarda o pedido e aplica quando
-// a troca termina (as pílulas ignoram cliques nessa hora, mas aqui a página já rolou).
-const pendente = ref<string | null>(null)
-watch(ocupado, (agora) => {
-  if (agora || !pendente.value) return
-  ativo.value = pendente.value
-  pendente.value = null
-})
-
-// "Ver no celular grande": troca o modelo e rola até o fim do efeito do hero.
-function verNoCelular(slug: string) {
-  if (ocupado.value) pendente.value = slug
-  else escolher(slug)
-  const hero = heroRef.value
-  if (!hero) return
-  const topo = hero.getBoundingClientRect().top + window.scrollY
-  window.scrollTo({
-    top: topo + (hero.offsetHeight - window.innerHeight) * 0.6,
-    behavior: reduzirMovimento.value ? 'instant' : 'smooth',
-  })
-}
-
+const trabalhos = listaNoAr(config)
 const link = useLinkWhatsApp()
 </script>
 
 <template>
-  <div ref="heroRef">
-    <HeroMare
-      :hero="config.hero"
-      :seletor="config.seletor"
-      :segmentos="config.segmentos"
-      :ativo="ativo"
-      :modelo="modelo"
-      :ocupado="ocupado"
-      :link-whats-app="link"
-      :rotulo-exemplo="config.interface.modeloExemplo"
-      :reduzir-movimento="reduzirMovimento"
-      @escolher="escolher"
-      @ocupado="ocupado = $event"
-    />
-  </div>
-  <FaixaProvas :provas="config.provas" />
-  <CarrosselModelos
-    :modelos="config.modelos"
+  <HeroMare
+    :hero="config.hero"
+    :seletor="config.seletor"
     :segmentos="config.segmentos"
+    :ativo="ativo"
+    :modelo="modelo"
+    :ocupado="ocupado"
+    :link-whats-app="link"
     :rotulo-exemplo="config.interface.modeloExemplo"
-    :rotulo-anterior="config.interface.modeloAnterior"
-    :rotulo-proximo="config.interface.proximoModelo"
     :reduzir-movimento="reduzirMovimento"
-    @ver-no-celular="verNoCelular"
+    @escolher="escolher"
+    @ocupado="ocupado = $event"
   />
-  <ListaPlanos :planos="config.planos" />
+  <FaixaProvas :provas="config.provas" />
+  <SecaoCanais :planos="config.planos" :ativo="null" :numero-whats-app="config.whatsapp.numero" />
+  <SecaoNoAr :trabalhos="trabalhos" :textos="config.noAr" />
   <DemoPainel :painel="config.painelDemo" />
   <PassosComoFunciona :passos="config.passos" />
-  <SecaoQuemFaz
-    :equipe="config.equipe"
-    :titulo-projetos="config.projetosSecao.titulo"
-    :casos="config.casos"
-    :projetos="config.projetos"
-  />
+  <SecaoQuemFaz :equipe="config.equipe" />
   <PerguntasFrequentes :perguntas="config.perguntas" />
   <ChamadaFinal :chamada="config.chamadaFinal" :link-whats-app="link" />
 </template>

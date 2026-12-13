@@ -6,7 +6,7 @@ defineProps<{ provas: { texto: string; link: LinkNavegacao; final: string } }>()
 </script>
 
 <template>
-  <section class="faixa escura provas">
+  <section id="provas" class="faixa escura provas">
     <div class="conteudo">
       <p class="proof">
         {{ provas.texto }}<RouterLink :to="rotaDoDestino(provas.link.destino)">{{ provas.link.texto }}</RouterLink>{{ provas.final }}

@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { expect, test, vi } from 'vitest'
 import HomeView from './HomeView.vue'
+import { config } from '../config'
 
 vi.mock('vue-router', () => ({ useRoute: () => ({ name: 'home', params: {} }) }))
 
@@ -9,41 +10,36 @@ const Hero = defineComponent({
   name: 'HeroMare',
   props: ['ativo', 'ocupado'],
   emits: ['escolher', 'ocupado'],
-  setup: () => () => h('div'),
+  setup: () => () => h('section', { id: 'hero' }),
 })
-const Carrossel = defineComponent({ name: 'CarrosselModelos', emits: ['ver-no-celular'], setup: () => () => h('div') })
+
+// Cada seção filha vira uma <section> com o id real, para testar a ordem sem montar tudo.
+const secao = (nome: string, id: string) =>
+  defineComponent({ name: nome, setup: () => () => h('section', { id }) })
 
 function montar() {
-  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
   return mount(HomeView, {
     global: {
       stubs: {
         HeroMare: Hero,
-        CarrosselModelos: Carrossel,
-        FaixaProvas: true,
-        ListaPlanos: true,
-        DemoPainel: true,
-        PassosComoFunciona: true,
-        SecaoQuemFaz: true,
-        PerguntasFrequentes: true,
-        ChamadaFinal: true,
+        FaixaProvas: secao('FaixaProvas', 'provas'),
+        SecaoCanais: secao('SecaoCanais', 'precos'),
+        SecaoNoAr: secao('SecaoNoAr', 'no-ar'),
+        DemoPainel: secao('DemoPainel', 'painel'),
+        PassosComoFunciona: secao('PassosComoFunciona', 'passos'),
+        SecaoQuemFaz: secao('SecaoQuemFaz', 'quem'),
+        PerguntasFrequentes: secao('PerguntasFrequentes', 'perguntas'),
+        ChamadaFinal: secao('ChamadaFinal', 'contato'),
       },
     },
   })
 }
 
-test('"Ver no celular grande" durante uma troca aplica o modelo quando a troca termina', async () => {
-  const w = montar()
-  const hero = w.getComponent(Hero)
-  hero.vm.$emit('escolher', 'pousada')
-  hero.vm.$emit('ocupado', true)
-  await w.vm.$nextTick()
-  w.getComponent(Carrossel).vm.$emit('ver-no-celular', 'estetica')
-  await w.vm.$nextTick()
-  expect(hero.props('ativo')).toBe('pousada')
-  hero.vm.$emit('ocupado', false)
-  await w.vm.$nextTick()
-  expect(hero.props('ativo')).toBe('estetica')
+test('ordem das seções da home', () => {
+  const ids = montar()
+    .findAll('section')
+    .map((s) => s.attributes('id'))
+  expect(ids).toEqual(['hero', 'provas', 'precos', 'no-ar', 'painel', 'passos', 'quem', 'perguntas', 'contato'])
 })
 
 test('cliques nas pílulas durante a troca continuam ignorados', async () => {
@@ -55,4 +51,8 @@ test('cliques nas pílulas durante a troca continuam ignorados', async () => {
   hero.vm.$emit('ocupado', false)
   await w.vm.$nextTick()
   expect(hero.props('ativo')).toBe('pousada')
+})
+
+test('o botão "Ver modelos" do hero aponta para a seção No ar', () => {
+  expect(config.hero.botaoModelos.destino).toBe('#no-ar')
 })

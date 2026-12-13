@@ -5,7 +5,7 @@ defineProps<{ perguntas: { titulo: string; itens: Pergunta[] } }>()
 </script>
 
 <template>
-  <section class="faixa perguntas">
+  <section id="perguntas" class="faixa perguntas">
     <div class="conteudo">
       <h2>{{ perguntas.titulo }}</h2>
       <div class="faq">

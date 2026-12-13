@@ -49,7 +49,7 @@ export const config: VitrineConfig = {
     // para 1080p com Real-ESRGAN x2; entra depois da carga.
     video: { webm: '/videos/ondas.webm', mp4: '/videos/ondas.mp4' },
     botaoWhatsApp: 'Chamar no WhatsApp',
-    botaoModelos: { texto: 'Ver modelos', destino: '#modelos' },
+    botaoModelos: { texto: 'Ver modelos', destino: '#no-ar' },
   },
 
   seletor: {
@@ -517,10 +517,10 @@ export const config: VitrineConfig = {
   },
 
   chamadaFinal: {
+    grande: 'Chama no WhatsApp.', // TEXTO NOVO: revisar com o Arthur
     titulo: 'Vamos colocar sua empresa na internet?',
     texto: 'Manda um oi no WhatsApp. A gente responde rápido e sem compromisso.',
     botao: 'Chamar no WhatsApp',
-    foto: { src: '/fotos/mar2.webp', alt: 'Ondas do mar vistas de cima' },
   },
 
   rodape: {

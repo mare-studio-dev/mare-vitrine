@@ -1,20 +1,17 @@
 <script setup lang="ts">
-import type { Imagem } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
 
 defineProps<{
-  chamada: { titulo: string; texto: string; botao: string; foto: Imagem }
+  chamada: { grande: string; titulo: string; texto: string; botao: string }
   linkWhatsApp: string
 }>()
 </script>
 
 <template>
-  <section class="fim sobre-escuro">
-    <div class="foto">
-      <img :src="chamada.foto.src" :alt="chamada.foto.alt" loading="lazy" decoding="async" />
-    </div>
+  <section id="contato" class="fim sobre-escuro">
+    <h2 class="grande">{{ chamada.grande }}</h2>
     <div class="conteudo">
-      <h2>{{ chamada.titulo }}</h2>
+      <p class="titulo">{{ chamada.titulo }}</p>
       <p>{{ chamada.texto }}</p>
       <BotaoWhatsApp :texto="chamada.botao" :href="linkWhatsApp" posicao="chamada-final" />
     </div>
@@ -23,44 +20,40 @@ defineProps<{
 
 <style scoped>
 .fim {
-  position: relative;
+  background: #0a2530;
   color: #fff;
   min-height: 80svh;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(32px, 5vw, 64px);
   padding-left: var(--g);
   padding-right: var(--gr);
   padding-block: clamp(56px, 8vw, 120px);
 }
 
-.foto {
-  position: absolute;
-  inset: 0;
-  background: var(--color-babitonga);
+.grande {
+  margin: 0;
+  font-size: clamp(56px, 11vw, 168px);
+  font-weight: 700;
+  font-stretch: 85%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-.foto img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.foto::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(#0a253020, #0a2530dd);
-}
-
-.conteudo {
-  position: relative;
-  z-index: 2;
-  width: 100%;
+.titulo {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
 }
 
 p {
-  margin: 18px 0 28px;
+  margin: 12px 0 28px;
   max-width: 44ch;
+}
+
+.titulo + p {
+  margin-top: 12px;
 }
 </style>

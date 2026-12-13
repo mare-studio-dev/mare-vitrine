@@ -28,7 +28,7 @@ function mudar(indice: number) {
 </script>
 
 <template>
-  <section class="faixa">
+  <section id="painel" class="faixa">
     <div class="conteudo edit">
       <div>
         <h2>{{ painel.titulo }}</h2>
