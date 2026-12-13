@@ -23,4 +23,6 @@ Produção (main 5ac8730), 13/12/2026, notebook do Arthur, Chrome, janela 1920×
 
 | quadrosLongos | piorMs | totalQuadros | fpsRolagem | VP9 eficiente | H.264 eficiente | fonteEmUso |
 | --- | --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  |  |  |
+| — | — | — | ~52 | sim | sim | ondas.webm |
+
+Preview da dev (3418039, PR #31), 13/12/2026 ~20h10, mesmo notebook e janela. Rodadas de 6 s: 53, 50, 53 quadros/s. No mesmo momento, escondendo o vídeo (só a foto) dava 51–56: o vídeo deixou de ser o custo. Produção medida logo antes, nas mesmas condições: 39–49. A máquina estava com outras tarefas (as primeiras rodadas, durante a carga do vídeo, deram 28–42), então os números têm ruído de ±5.
