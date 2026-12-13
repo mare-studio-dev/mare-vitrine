@@ -55,7 +55,7 @@ defineProps<{ plano: Plano }>()
 }
 
 .preco {
-  font: 750 clamp(36px, 4vw, 52px) / 1 var(--font-titulo);
+  font: 700 clamp(36px, 4vw, 52px) / 1 var(--font-titulo);
   font-stretch: 85%;
   white-space: nowrap;
 }

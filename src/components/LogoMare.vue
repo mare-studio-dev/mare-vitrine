@@ -25,7 +25,7 @@ defineProps<{ nome: string; rotulo: string }>()
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  font: 800 22px var(--font-titulo);
+  font: 700 22px var(--font-titulo);
   letter-spacing: -0.02em;
   text-decoration: none;
 }
