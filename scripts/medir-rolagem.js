@@ -86,6 +86,8 @@ window.medirRolagem = function medirRolagem(ms = 6000) {
       quadrosLongos: naJanela.length,
       piorMs: Math.round(naJanela.reduce((pior, e) => Math.max(pior, e.duration), 0)),
       totalQuadros,
+      // Quadros por segundo durante a rolagem (o monitor do Arthur faz 60 parado).
+      fpsRolagem: Math.round(totalQuadros / ((janelaFim - janelaInicio) / 1000)),
       vp9,
       h264,
       fonteEmUso: document.querySelector('#hero video')?.currentSrc ?? '',

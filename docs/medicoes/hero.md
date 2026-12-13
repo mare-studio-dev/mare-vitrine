@@ -1,6 +1,6 @@
 # Medições da rolagem do hero
 
-Mede quadros longos (mais de 50 ms) enquanto a página rola de cima até o fim do hero e volta, em 6 segundos. A medição "antes" é feita em produção, no notebook do Arthur, com a janela maximizada; a "depois" é feita no mesmo aparelho, com a mesma janela, no preview da branch.
+Mede quadros longos (mais de 50 ms) e os quadros por segundo (`fpsRolagem`) enquanto a página rola de cima até o fim do hero e volta, em 6 segundos. A medição "antes" é feita em produção, no notebook do Arthur, com a janela maximizada; a "depois" é feita no mesmo aparelho, com a mesma janela, no preview da branch.
 
 ## Como medir
 
@@ -13,12 +13,14 @@ O script restaura a posição de rolagem original ao terminar. As colunas `VP9 e
 
 ## Antes
 
-| quadrosLongos | piorMs | totalQuadros | VP9 eficiente | H.264 eficiente | fonteEmUso |
-| --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  |  |
+| quadrosLongos | piorMs | totalQuadros | fpsRolagem | VP9 eficiente | H.264 eficiente | fonteEmUso |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 72 | 249 | ~41 | sim | sim | ondas.webm |
+
+Produção (main 5ac8730), 13/12/2026, notebook do Arthur, Chrome, janela 1920×911, DPR 1. Rodadas: (3, 79 ms, 249), (3, 72 ms, 257), (0, 0, 247). Parado, a página roda a 60 quadros por segundo, dentro e fora do hero; rolando o hero cai para ~41. O VP9 é decodificado por hardware nesse aparelho, então a ordem WebM/MP4 não é a causa aqui.
 
 ## Depois
 
-| quadrosLongos | piorMs | totalQuadros | VP9 eficiente | H.264 eficiente | fonteEmUso |
-| --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  |  |
+| quadrosLongos | piorMs | totalQuadros | fpsRolagem | VP9 eficiente | H.264 eficiente | fonteEmUso |
+| --- | --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |  |
