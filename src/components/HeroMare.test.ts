@@ -1,13 +1,18 @@
 import { mount } from '@vue/test-utils'
-import { expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { config } from '../config'
 import router from '../router'
 import HeroMare from './HeroMare.vue'
 
-function montar() {
+afterEach(() => vi.useRealTimers())
+
+const comVideo = { ...config.hero, video: { webm: '/videos/ondas.webm', mp4: '/videos/ondas.mp4' } }
+
+function montar(extra: { hero?: typeof comVideo; reduzirMovimento?: boolean } = {}) {
   return mount(HeroMare, {
     props: {
-      hero: config.hero,
+      hero: extra.hero ?? config.hero,
       seletor: config.seletor,
       segmentos: config.segmentos,
       ativo: 'confeitaria',
@@ -15,7 +20,7 @@ function montar() {
       ocupado: false,
       linkWhatsApp: '#',
       rotuloExemplo: 'Modelo de exemplo',
-      reduzirMovimento: false,
+      reduzirMovimento: extra.reduzirMovimento ?? false,
     },
     global: { plugins: [router] },
   })
@@ -46,4 +51,35 @@ test('botões do título não recebem clique depois que somem', () => {
   expect(texto.style.pointerEvents).toBe('none')
   vm.aplicar(0)
   expect(texto.style.pointerEvents).toBe('')
+})
+
+test('o vídeo das ondas só entra depois da carga, por cima da foto', async () => {
+  vi.useFakeTimers()
+  const w = montar({ hero: comVideo })
+  expect(w.find('video').exists()).toBe(false)
+  expect(w.find('.foto img').exists()).toBe(true)
+  vi.advanceTimersByTime(700)
+  await nextTick()
+  const v = w.get('video')
+  expect(v.attributes('aria-hidden')).toBe('true')
+  expect(v.element.hasAttribute('muted') || (v.element as HTMLVideoElement).muted).toBe(true)
+  expect(v.findAll('source').map((s) => s.attributes('type'))).toEqual(['video/webm', 'video/mp4'])
+})
+
+test('com reduzir movimento o hero fica só com a foto', async () => {
+  vi.useFakeTimers()
+  const w = montar({ hero: comVideo, reduzirMovimento: true })
+  vi.advanceTimersByTime(2000)
+  await nextTick()
+  expect(w.find('video').exists()).toBe(false)
+})
+
+test('liga reduzir movimento com o vídeo já tocando: ele sai', async () => {
+  vi.useFakeTimers()
+  const w = montar({ hero: comVideo })
+  vi.advanceTimersByTime(700)
+  await nextTick()
+  expect(w.find('video').exists()).toBe(true)
+  await w.setProps({ reduzirMovimento: true })
+  expect(w.find('video').exists()).toBe(false)
 })

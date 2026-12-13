@@ -45,6 +45,8 @@ export const config: VitrineConfig = {
     subtitulo:
       'O Maré Studio cria landing pages, sites e sistemas para empresas de Joinville e região. No ar em dias, com um painel para você mesmo atualizar.',
     foto: { src: '/fotos/mar.webp', alt: 'Mar ao entardecer', largura: 2000, altura: 1125 },
+    // Loop de 4 s gerado por IA (Dreamina) a partir da própria foto; entra depois da carga.
+    video: { webm: '/videos/ondas.webm', mp4: '/videos/ondas.mp4' },
     botaoWhatsApp: 'Chamar no WhatsApp',
     botaoModelos: { texto: 'Ver modelos', destino: '#modelos' },
   },

@@ -9,6 +9,14 @@ export interface Imagem {
   srcset?: string
 }
 
+/** Vídeo mudo em loop que cobre uma foto. A foto continua sendo o que carrega primeiro. */
+export interface VideoFundo {
+  /** WebM (menor), caminho dentro de public/. */
+  webm: string
+  /** MP4 (H.264), para navegadores sem WebM. */
+  mp4: string
+}
+
 export interface Link {
   texto: string
   url: string
@@ -132,6 +140,8 @@ export interface VitrineConfig {
     titulo: string
     subtitulo: string
     foto: Imagem
+    /** Vídeo curto em loop das ondas, por cima da foto (some com "reduzir movimento"). */
+    video?: VideoFundo
     botaoWhatsApp: string
     botaoModelos: LinkNavegacao
   }
