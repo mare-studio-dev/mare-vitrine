@@ -13,7 +13,7 @@ interface ConfigTrigger {
 
 function gsapFalso() {
   const gatilhos: { config: ConfigTrigger; kill: ReturnType<typeof vi.fn> }[] = []
-  const gsap = { registerPlugin: vi.fn(), to: vi.fn(), set: vi.fn() }
+  const gsap = { registerPlugin: vi.fn(), to: vi.fn(), set: vi.fn(), killTweensOf: vi.fn() }
   const ScrollTrigger = {
     create: vi.fn((config: ConfigTrigger) => {
       const gatilho = { config, kill: vi.fn() }
@@ -89,6 +89,29 @@ test('ao desmontar, mata os triggers e limpa a camada', async () => {
   app.unmount()
   for (const g of falso.gatilhos) expect(g.kill).toHaveBeenCalledTimes(1)
   expect(falso.gsap.set).toHaveBeenCalledWith(camada.value, { clearProps: 'all' })
+})
+
+test('ao ficar inativo, mata o tween da camada antes de limpar as props', async () => {
+  const falso = gsapFalso()
+  const { ativo, camada } = montar({ carregarGsap: async () => falso.modulo })
+  await flushPromises()
+  ativo.value = false
+  await nextTick()
+  expect(falso.gsap.killTweensOf).toHaveBeenCalledWith(camada.value)
+  const ordemKill = falso.gsap.killTweensOf.mock.invocationCallOrder.at(-1)!
+  const ordemLimpeza = falso.gsap.set.mock.invocationCallOrder.at(-1)!
+  expect(ordemKill).toBeLessThan(ordemLimpeza)
+})
+
+test('ao desmontar, mata o tween da camada antes de limpar as props', async () => {
+  const falso = gsapFalso()
+  const { app, camada } = montar({ carregarGsap: async () => falso.modulo })
+  await flushPromises()
+  app.unmount()
+  expect(falso.gsap.killTweensOf).toHaveBeenCalledWith(camada.value)
+  const ordemKill = falso.gsap.killTweensOf.mock.invocationCallOrder.at(-1)!
+  const ordemLimpeza = falso.gsap.set.mock.invocationCallOrder.at(-1)!
+  expect(ordemKill).toBeLessThan(ordemLimpeza)
 })
 
 test('onToggle de entrada chama aoParar com o id da seção; saída não chama', async () => {

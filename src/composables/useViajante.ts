@@ -65,7 +65,11 @@ export function useViajante(opcoes: Opcoes) {
   function desfazer() {
     for (const g of gatilhos) g.kill()
     gatilhos = []
-    if (gsapAtual && camada.value) gsapAtual.gsap.set(camada.value, { clearProps: 'all' })
+    if (gsapAtual && camada.value) {
+      // Mata o tween em curso (0,7 s): sem isso ele continuaria escrevendo transform e opacity.
+      gsapAtual.gsap.killTweensOf(camada.value)
+      gsapAtual.gsap.set(camada.value, { clearProps: 'all' })
+    }
     gsapAtual = null
     pronto.value = false
   }
