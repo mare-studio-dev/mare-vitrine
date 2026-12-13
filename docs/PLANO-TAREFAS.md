@@ -13,7 +13,7 @@
 ## Restrições globais
 
 - Paleta: Babitonga `#0F3A4A`, Maré `#1F7A8C`, Espuma `#EEF4F3`, Boia `#F2B705` (só WhatsApp e destaque), Fundo `#0A2530`, Linha `#C9DBD9`.
-- Fontes: Bricolage Grotesque (títulos, `font-stretch: 85%`, eixo `wdth`) + Instrument Sans (texto).
+- Fonte: Instrument Sans em tudo (variante `wdth`; títulos com `font-stretch: 85%`). 13/12/2026: Bricolage Grotesque removida (lia como serifada nos títulos).
 - Medidas tipográficas seguem o protótipo v7 (corpo 18px/1.55; títulos `line-height: 1.02`, `letter-spacing: -.025em`). O v7 é posterior aos tokens do PLANO (17px/1.05) e foi o aprovado.
 - WhatsApp: `https://wa.me/5547999518848`. Mensagem padrão: "Oi! Vi o site do Maré Studio e quero saber mais sobre um site para a minha empresa."
 - Segmentos, nesta ordem e com estes slugs: `confeitaria`, `pousada`, `estetica`, `salao-barbearia`.
