@@ -75,4 +75,21 @@ describe('/api/instagram/midia', () => {
     expect((await chamar('https://scontent.cdninstagram.com/a.jpg')).status).toBe(502)
     expect((f.mock.calls[0] as unknown as [string, RequestInit])[1].redirect).toBe('manual')
   })
+
+  it('só repassa image/* e video/*; outro Content-Type vira 502', async () => {
+    for (const tipo of ['text/html', 'application/javascript', 'image/svg+xml', '']) {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response('<script>x</script>', { headers: tipo ? { 'Content-Type': tipo } : {} })))
+      const r = await chamar('https://scontent.cdninstagram.com/a.jpg')
+      expect(r.status, tipo || '(sem tipo)').toBe(502)
+      expect(await r.text()).not.toContain('<script>')
+    }
+  })
+
+  it('mídia aceita sai com nosniff e CSP que bloqueia tudo', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('x', { headers: { 'Content-Type': 'image/jpeg' } })))
+    const r = await chamar('https://scontent.cdninstagram.com/a.jpg')
+    expect(r.status).toBe(200)
+    expect(r.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(r.headers.get('Content-Security-Policy')).toBe("default-src 'none'")
+  })
 })
