@@ -55,15 +55,46 @@ describe('/api/instagram', () => {
     expect(JSON.stringify(corpo)).not.toContain('segredo-123')
   })
 
-  it('falha da Meta devolve 503 e não grava no cache', async () => {
+  it('falha da Meta: 503 no-store para o navegador e cópia de 60 s no cache de borda', async () => {
     const cache = cacheFalso()
     vi.stubGlobal('caches', { default: cache })
     vi.stubGlobal('fetch', vi.fn(async () => new Response('x', { status: 500 })))
     const { ctx, espera } = contexto()
     const r = await onRequestGet(ctx)
     expect(r.status).toBe(503)
+    expect(r.headers.get('Cache-Control')).toBe('no-store')
     await Promise.all(espera)
-    expect(cache.put).not.toHaveBeenCalled()
+    expect(cache.put).toHaveBeenCalledTimes(1)
+    const [chave, guardada] = cache.put.mock.calls[0] as unknown as [string, Response]
+    expect(chave).toBe(URL_API)
+    expect(guardada.status).toBe(503)
+    expect(guardada.headers.get('Cache-Control')).toBe('public, max-age=60')
+  })
+
+  it('503 guardado no cache volta ao navegador como no-store, sem consultar a Meta', async () => {
+    const guardada = new Response('{"erro":"indisponivel"}', {
+      status: 503,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' },
+    })
+    vi.stubGlobal('caches', { default: cacheFalso(guardada) })
+    const f = vi.fn()
+    vi.stubGlobal('fetch', f)
+    const r = await onRequestGet(contexto().ctx)
+    expect(r.status).toBe(503)
+    expect(r.headers.get('Cache-Control')).toBe('no-store')
+    expect(f).not.toHaveBeenCalled()
+  })
+
+  it('a query string não muda a chave do cache', async () => {
+    const cache = cacheFalso()
+    vi.stubGlobal('caches', { default: cache })
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => new Response(JSON.stringify(meta(u)))))
+    const { ctx, espera } = contexto()
+    ;(ctx as { request: Request }).request = new Request(URL_API + '?fura=' + Math.random())
+    await onRequestGet(ctx)
+    await Promise.all(espera)
+    expect(cache.match).toHaveBeenCalledWith(URL_API)
+    expect((cache.put.mock.calls[0] as unknown as [string])[0]).toBe(URL_API)
   })
 
   it('o token não aparece na resposta de erro', async () => {
