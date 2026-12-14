@@ -399,6 +399,7 @@ export const config: VitrineConfig = {
   casos: [
     {
       nome: 'Ramon Autopeças',
+      tipo: 'cliente',
       segmento: 'Autopeças', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Vitrine digital de uma loja de autopeças, com o catálogo sincronizado com a loja oficial no Mercado Livre.',
@@ -428,6 +429,7 @@ export const config: VitrineConfig = {
     },
     {
       nome: 'Panificadora Pires',
+      tipo: 'projeto',
       segmento: 'Padaria', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Pedido antecipado para a padaria. O cliente escolhe o lanche pelo celular, paga e só retira no balcão mostrando um QR Code.',
@@ -459,6 +461,7 @@ export const config: VitrineConfig = {
   projetos: [
     {
       nome: 'Fluxo',
+      tipo: 'projeto',
       segmento: 'Gestão de projetos', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Gestão de projetos com Kanban, chat, reuniões e arquivos, feita em 24 horas e apresentada na SoftExpert.',
@@ -472,6 +475,7 @@ export const config: VitrineConfig = {
     },
     {
       nome: 'HackIFC',
+      tipo: 'projeto',
       segmento: 'Hackathons', // TEXTO NOVO: revisar com o Arthur
       descricao: 'Plataforma de hackathons do IFC, da inscrição das equipes à avaliação dos projetos.',
       imagem: {
