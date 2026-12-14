@@ -10,8 +10,12 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ focar: [indice: number | null] }>();
 
+/** Os nomes dos planos não têm nome próprio, então vão em minúsculas no meio da frase. */
 const link = (nome: string) =>
-  linkWhatsApp(props.numeroWhatsApp, `Oi! Quero saber mais sobre ${nome}.`);
+  linkWhatsApp(
+    props.numeroWhatsApp,
+    props.planos.mensagemWhatsApp.replace("{plano}", nome.toLowerCase()),
+  );
 
 /** Só limpa o foco quando ele sai da lista inteira, não ao passar de uma linha para outra. */
 function saiuDaLista(e: FocusEvent) {

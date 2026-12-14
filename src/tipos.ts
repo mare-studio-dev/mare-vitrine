@@ -208,6 +208,8 @@ export interface VitrineConfig {
     titulo: string
     /** Rótulo pequeno acima do nome de cada plano na seção Canais. */
     rotuloCanal: string
+    /** Mensagem do WhatsApp de cada plano; {plano} vira o nome do plano em minúsculas. */
+    mensagemWhatsApp: string
     itens: Plano[]
     extras: string
   }
