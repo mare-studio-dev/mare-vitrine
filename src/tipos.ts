@@ -63,6 +63,12 @@ export interface Segmento {
   previaVideo?: string
 }
 
+/** Balão da conversa de WhatsApp: "cliente" é quem escreve para o estúdio, "nos" é o estúdio. */
+export interface MensagemConversa {
+  de: 'cliente' | 'nos'
+  texto: string
+}
+
 export interface Plano {
   nome: string
   descricao: string
@@ -270,6 +276,29 @@ export interface VitrineConfig {
     url: string
     rotuloReel: string
     rotuloPost: string
+    /** Contagem do perfil, no singular ("1 post") e no plural ("4 posts"). */
+    rotuloContagemUm: string
+    rotuloContagemVarios: string
+  }
+  /** Textos das telas do celular viajante (desktop). */
+  viajante: {
+    conversa: {
+      /** Nome no cabeçalho da conversa. */
+      nome: string
+      /** Mensagens de cada passo (0 a 3); o passo N mostra os passos 0 a N. */
+      passos: MensagemConversa[][]
+      /** Mensagem da parada final (passo -1). */
+      previa: MensagemConversa
+    }
+    sobre: { titulo: string }
+    agenda: {
+      titulo: string
+      horarios: string[]
+      /** Posições (em horarios) dos horários ocupados. */
+      ocupados: number[]
+      rotuloLivre: string
+      rotuloOcupado: string
+    }
   }
   rodape: {
     textoWhatsApp: string

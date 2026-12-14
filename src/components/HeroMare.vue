@@ -27,6 +27,8 @@ const props = defineProps<{
   linkWhatsApp: string
   rotuloExemplo: string
   reduzirMovimento: boolean
+  /** O celular viajante tomou o lugar deste: o aparelho fica invisível, mas mantém o espaço. */
+  celularOculto?: boolean
 }>()
 
 const emit = defineEmits<{ escolher: [slug: string]; ocupado: [boolean] }>()
@@ -194,7 +196,12 @@ function aoMontarVideo(el: unknown) {
   }
 }
 
-defineExpose({ aplicar })
+/** Caixa do celular na tela, para o celular viajante nascer exatamente ali. */
+function retanguloCelular(): DOMRect {
+  return (celular.value ?? document.body).getBoundingClientRect()
+}
+
+defineExpose({ aplicar, retanguloCelular })
 </script>
 
 <template>
@@ -262,7 +269,7 @@ defineExpose({ aplicar })
       </div>
 
       <div class="subida">
-        <div ref="celular" class="celular">
+        <div ref="celular" class="celular" :class="{ oculto: celularOculto }">
           <CelularModelo
             :modelo="modelo"
             :rotulo-exemplo="rotuloExemplo"
@@ -459,6 +466,10 @@ defineExpose({ aplicar })
   will-change: transform;
   pointer-events: auto;
   margin-bottom: max(3svh, 18px);
+}
+
+.celular.oculto {
+  visibility: hidden;
 }
 
 .seletor {

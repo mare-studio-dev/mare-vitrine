@@ -538,6 +538,35 @@ export const config: VitrineConfig = {
     url: 'https://www.instagram.com/marestudio.dev/',
     rotuloReel: 'Reel', // TEXTO NOVO: revisar com o Arthur
     rotuloPost: 'Abrir no Instagram', // TEXTO NOVO: revisar com o Arthur
+    rotuloContagemUm: 'post', // TEXTO NOVO: revisar com o Arthur
+    rotuloContagemVarios: 'posts', // TEXTO NOVO: revisar com o Arthur
+  },
+
+  // Telas do celular viajante no desktop.
+  viajante: {
+    conversa: {
+      nome: 'Maré Studio', // TEXTO NOVO: revisar com o Arthur
+      // TEXTO NOVO: revisar com o Arthur
+      passos: [
+        [
+          { de: 'cliente', texto: 'Oi! Vi o site de vocês. Queria uma página para a minha confeitaria.' },
+          { de: 'nos', texto: 'Oi! Me conta como funciona e manda o Instagram de vocês.' },
+        ],
+        [{ de: 'nos', texto: 'Mandei a proposta: escopo, prazo e preço. Começamos com 50%.' }],
+        [{ de: 'nos', texto: 'Primeira versão no ar! Abre no celular e me diz o que ajustar.' }],
+        [{ de: 'nos', texto: 'Site publicado no seu domínio .com.br.' }],
+      ],
+      previa: { de: 'cliente', texto: 'Oi! Quero uma prévia.' },
+    },
+    sobre: { titulo: 'Sobre' }, // TEXTO NOVO: revisar com o Arthur
+    // TEXTO NOVO: revisar com o Arthur
+    agenda: {
+      titulo: 'Horários de hoje',
+      horarios: ['09:00', '10:30', '13:00', '14:30', '16:00'],
+      ocupados: [1, 3],
+      rotuloLivre: 'Livre',
+      rotuloOcupado: 'Ocupado',
+    },
   },
 
   rodape: {

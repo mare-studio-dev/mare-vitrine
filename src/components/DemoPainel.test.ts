@@ -32,3 +32,17 @@ test('o campo mantém o que a pessoa digitou', async () => {
   await campo.setValue('953')
   expect((campo.element as HTMLInputElement).value).toBe('953')
 })
+
+test('semSite esconde a camada do site (o celular viajante faz esse papel)', () => {
+  const w = mount(DemoPainel, { props: { painel: config.painelDemo, semSite: true } })
+  expect(w.find('.site').exists()).toBe(false)
+  expect(w.find('.adm').exists()).toBe(true)
+})
+
+test('editar um preço emite os itens com o preço lido', async () => {
+  const w = montar()
+  await w.findAll('input')[0].setValue('1500')
+  const ultimo = w.emitted('itens')!.at(-1)![0] as [string, number][]
+  expect(ultimo[0]).toEqual([config.painelDemo.itens[0][0], 1500])
+  expect(ultimo[1]).toEqual(config.painelDemo.itens[1])
+})
