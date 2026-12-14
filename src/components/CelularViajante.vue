@@ -78,8 +78,10 @@ watch(
 onBeforeUnmount(() => window.clearTimeout(timer))
 
 const semTela = computed(() => props.tela === null)
-/** Com o perfil do Instagram, a grade acompanha o mouse (pointer-events). Para teclado e leitor de
- *  tela o aparelho é sempre decorativo: os posts acessíveis ficam na própria SecaoInstagram. */
+/** Com o perfil do Instagram o aparelho deixa de ser inert: o mouse clica nos posts e rola a grade.
+ *  Para teclado e leitor de tela ele segue decorativo (aria-hidden, links com tabindex -1): os posts
+ *  acessíveis ficam na lista so-leitor da SecaoInstagram. No template, inert usa undefined para tirar o
+ *  atributo: com false o Vue escreveria inert="false", que ainda é inert. */
 const comLinks = computed(() => !semTela.value && exibida.value?.tipo === 'instagram' && !!props.instagram)
 
 const segmentoDe = (slug: string) => props.segmentos.find((s) => s.slug === slug) ?? props.segmento
@@ -127,7 +129,7 @@ watch(
     class="viajante"
     :class="{ 'sem-tela': semTela, 'com-links': comLinks }"
     aria-hidden="true"
-    inert
+    :inert="comLinks ? undefined : true"
   >
     <div class="aparelho">
       <div class="scr">

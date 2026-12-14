@@ -59,13 +59,22 @@ test('tela plano 2 mostra o mini painel', () => {
   expect(w.text()).toContain(config.painelDemo.tituloPainel)
 })
 
-test('tela instagram mostra o perfil, mas a raiz continua aria-hidden e inert (os posts acessíveis ficam na seção)', () => {
+test('tela instagram: sem inert (o mouse clica nos posts e rola a grade), mas aria-hidden e links fora do Tab', () => {
   const w = montar({ tipo: 'instagram' }, { instagram: dados })
   const raiz = w.get('.viajante')
   expect(raiz.attributes('aria-hidden')).toBe('true')
-  expect(raiz.attributes('inert')).toBeDefined()
-  const links = w.findAll('a').map((a) => a.attributes('href'))
-  expect(links).toContain(dados.posts[1].link)
+  expect(raiz.attributes('inert')).toBeUndefined()
+  expect(raiz.classes()).toContain('com-links')
+  const links = w.findAll('a')
+  expect(links.map((a) => a.attributes('href'))).toContain(dados.posts[1].link)
+  // Teclado e leitor de tela usam a lista so-leitor da SecaoInstagram.
+  for (const a of links) expect(a.attributes('tabindex')).toBe('-1')
+})
+
+test('saindo do Instagram a raiz volta a ser inert', async () => {
+  const w = montar({ tipo: 'instagram' }, { instagram: dados })
+  await w.setProps({ tela: { tipo: 'plano', indice: 0 } })
+  expect(w.get('.viajante').attributes('inert')).toBeDefined()
 })
 
 test('fora do Instagram a raiz fica aria-hidden e inert (o campo de preço não recebe foco)', () => {

@@ -4,6 +4,7 @@ import type { RespostaInstagram } from '../../lib/instagram'
 import type { VitrineConfig } from '../../tipos'
 
 // Perfil do Instagram dentro do celular: cabeçalho, o Reel em destaque e a grade do resto.
+// Os links ficam fora do Tab (tabindex -1): o teclado usa a lista so-leitor da SecaoInstagram.
 const props = defineProps<{ dados: RespostaInstagram; textos: Pick<VitrineConfig['instagram'], 'rotuloReel' | 'rotuloPost' | 'rotuloContagemUm' | 'rotuloContagemVarios'> }>()
 
 // O primeiro Reel que tem vídeo, onde estiver; sem vídeo, o post fica na grade como imagem.
@@ -57,6 +58,7 @@ onBeforeUnmount(() => observador?.disconnect())
       :href="destaque.link"
       target="_blank"
       rel="noopener"
+      tabindex="-1"
       :aria-label="destaque.legenda || textos.rotuloReel"
     >
       <video
@@ -76,6 +78,7 @@ onBeforeUnmount(() => observador?.disconnect())
           :href="p.link"
           target="_blank"
           rel="noopener"
+          tabindex="-1"
           :aria-label="p.legenda || textos.rotuloPost"
         >
           <img :src="p.imagem" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />

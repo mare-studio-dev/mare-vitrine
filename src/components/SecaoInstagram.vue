@@ -25,8 +25,8 @@ function falhou(id: string) {
       <h2>{{ textos.titulo }}</h2>
       <p class="sub">{{ textos.texto }}</p>
       <a class="btn seguir" :href="textos.url" target="_blank" rel="noopener">{{ textos.botao }}</a>
-      <!-- No desktop os posts aparecem no celular viajante, que é decorativo (aria-hidden e inert):
-           aqui eles continuam ao alcance do teclado e do leitor de tela. -->
+      <!-- No desktop os posts aparecem no celular viajante, que é decorativo (aria-hidden, links com
+           tabindex -1; só o mouse clica neles): aqui eles continuam ao alcance do teclado e do leitor de tela. -->
       <ul v-if="modo === 'texto'" class="so-leitor" :aria-label="textos.titulo">
         <li v-for="p in posts" :key="p.id">
           <a :href="p.link" target="_blank" rel="noopener">{{ p.legenda || textos.rotuloPost }}</a>
