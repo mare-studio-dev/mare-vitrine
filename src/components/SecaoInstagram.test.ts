@@ -70,3 +70,20 @@ test('post sem legenda usa o rótulo do post como alt', () => {
   const w = montar(d)
   expect(w.get('a.cartao img').attributes('alt')).toBe(config.instagram.rotuloPost)
 })
+
+test('modo texto: os posts viram uma lista só para leitor de tela, com um link acessível por post', () => {
+  const d = dados(4)
+  d.posts[2] = { ...d.posts[2], legenda: '' }
+  const w = montar(d, 'texto')
+  const lista = w.get('ul.so-leitor')
+  const links = lista.findAll('a')
+  expect(links).toHaveLength(4)
+  expect(links.map((a) => a.attributes('href'))).toEqual(d.posts.map((p) => p.link))
+  for (const l of links) {
+    expect(l.attributes('target')).toBe('_blank')
+    expect(l.attributes('rel')).toBe('noopener')
+  }
+  // Nome acessível: a legenda; sem legenda, o rótulo do post do config.
+  expect(links.map((a) => a.text())).toEqual(['Reel um', 'Post dois', config.instagram.rotuloPost, 'Post quatro'])
+  expect(w.find('img').exists()).toBe(false)
+})

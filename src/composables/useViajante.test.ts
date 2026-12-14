@@ -8,7 +8,11 @@ interface ConfigTrigger {
   start: string
   end: string
   pin?: unknown
-  onToggle: (self: { isActive: boolean }) => void
+  onToggle?: (self: { isActive: boolean }) => void
+  onEnter: (self: { isActive: boolean }) => void
+  onEnterBack: (self: { isActive: boolean }) => void
+  onLeave?: (self: { isActive: boolean }) => void
+  onLeaveBack?: (self: { isActive: boolean }) => void
 }
 
 function gsapFalso() {
@@ -64,8 +68,9 @@ test('cria um trigger por seção e nenhum com pin', async () => {
   expect(falso.gsap.registerPlugin).toHaveBeenCalledWith(falso.ScrollTrigger)
   expect(falso.gatilhos).toHaveLength(2)
   for (const { config } of falso.gatilhos) {
-    expect(config.start).toBe('top 60%')
-    expect(config.end).toBe('bottom 40%')
+    // Janelas contíguas, sem sobreposição: só uma seção ativa em cada ponto da rolagem.
+    expect(config.start).toBe('top center')
+    expect(config.end).toBe('bottom center')
     expect('pin' in config).toBe(false)
   }
   expect(retorno.pronto.value).toBe(true)
@@ -114,28 +119,54 @@ test('ao desmontar, mata o tween da camada antes de limpar as props', async () =
   expect(ordemKill).toBeLessThan(ordemLimpeza)
 })
 
-test('onToggle de entrada chama aoParar com o id da seção; saída não chama', async () => {
+test('onEnter chama aoParar com o id da seção; saídas não chamam', async () => {
   const falso = gsapFalso()
   const { aoParar } = montar({ carregarGsap: async () => falso.modulo })
   await flushPromises()
-  falso.gatilhos[1].config.onToggle({ isActive: false })
+  falso.gatilhos[1].config.onLeave?.({ isActive: false })
+  falso.gatilhos[1].config.onLeaveBack?.({ isActive: false })
   expect(aoParar).not.toHaveBeenCalled()
-  falso.gatilhos[1].config.onToggle({ isActive: true })
+  falso.gatilhos[1].config.onEnter({ isActive: true })
   expect(aoParar).toHaveBeenCalledWith('quem')
+})
+
+test('rolar de volta: provas sai por cima e o hero reentra, a parada volta ao hero', async () => {
+  const falso = gsapFalso()
+  const secoes = [secao('hero'), secao('provas'), secao('precos')]
+  const { aoParar } = montar({ carregarGsap: async () => falso.modulo, secoes: () => secoes })
+  await flushPromises()
+  const [hero, provas] = falso.gatilhos.map((g) => g.config)
+  hero.onEnter({ isActive: true }) // página aberta no topo
+  hero.onLeave?.({ isActive: false })
+  provas.onEnter({ isActive: true })
+  provas.onLeaveBack?.({ isActive: false }) // sobe
+  hero.onEnterBack({ isActive: true })
+  expect(aoParar.mock.calls.map(([s]) => s)).toEqual(['hero', 'provas', 'hero'])
+})
+
+test('seção pulada numa rolagem rápida não vira parada (enter + leave no mesmo tick)', async () => {
+  const falso = gsapFalso()
+  const { aoParar } = montar({ carregarGsap: async () => falso.modulo })
+  await flushPromises()
+  // O ScrollTrigger chama enterBack e leaveBack em seguida quando a rolagem passa por cima da
+  // seção inteira; nesse momento ela não está ativa.
+  falso.gatilhos[1].config.onEnterBack({ isActive: false })
+  falso.gatilhos[0].config.onEnter({ isActive: false })
+  expect(aoParar).not.toHaveBeenCalled()
 })
 
 test('a entrada na seção move a camada conforme o lado e só com transform e opacity', async () => {
   const falso = gsapFalso()
   const { camada } = montar({ carregarGsap: async () => falso.modulo })
   await flushPromises()
-  falso.gatilhos[0].config.onToggle({ isActive: true }) // provas: direita
+  falso.gatilhos[0].config.onEnter({ isActive: true }) // provas: direita
   const [alvo, vars] = falso.gsap.to.mock.calls.at(-1)!
   expect(alvo).toBe(camada.value)
   expect(vars).toMatchObject({ opacity: 1, scale: 1, duration: 0.7, ease: 'power3.inOut', overwrite: 'auto' })
   expect(Object.keys(vars).sort()).toEqual(
     ['duration', 'ease', 'opacity', 'overwrite', 'scale', 'x'].sort(),
   )
-  falso.gatilhos[1].config.onToggle({ isActive: true }) // quem: fora
+  falso.gatilhos[1].config.onEnter({ isActive: true }) // quem: fora
   expect(falso.gsap.to.mock.calls.at(-1)![1]).toMatchObject({ opacity: 0, scale: 0.9 })
 })
 
@@ -148,7 +179,7 @@ test('ladoDe substitui a consulta às paradas e mover usa o lado dado', async ()
   retorno.mover('esquerda') // antes de o GSAP estar pronto: não faz nada
   expect(falso.gsap.to).not.toHaveBeenCalled()
   await flushPromises()
-  falso.gatilhos[0].config.onToggle({ isActive: true })
+  falso.gatilhos[0].config.onEnter({ isActive: true })
   expect(falso.gsap.to.mock.calls.at(-1)![1]).toMatchObject({ x: DESTINOS.centro.x, opacity: 1 })
   retorno.mover('esquerda')
   expect(falso.gsap.to.mock.calls.at(-1)![1].x).toBe(DESTINOS.esquerda.x)
@@ -185,7 +216,7 @@ test('data-parada vence o id do elemento (bloco do Instagram sem id próprio)', 
   bloco.dataset.parada = 'instagram'
   const { aoParar } = montar({ carregarGsap: async () => falso.modulo, secoes: () => [bloco] })
   await flushPromises()
-  falso.gatilhos[0].config.onToggle({ isActive: true })
+  falso.gatilhos[0].config.onEnter({ isActive: true })
   expect(aoParar).toHaveBeenCalledWith('instagram')
 })
 

@@ -54,7 +54,13 @@ watch(
     const nova = props.tela
     // Sem tela, o aparelho só some (classe sem-tela) e guarda a última tela para o caminho de volta.
     if (!nova) return
-    if (props.reduzirMovimento || !exibida.value) {
+    // A mesma tela que já está à mostra (ex.: descer de novo do hero para as provas) troca direto:
+    // a água só cobre quando o conteúdo muda de verdade. Uma troca em curso é cancelada.
+    if (props.reduzirMovimento || !exibida.value || chave(nova) === chave(exibida.value)) {
+      window.clearTimeout(timer)
+      timer = 0
+      pendente = null
+      cobrindo.value = false
       exibida.value = nova
       return
     }
@@ -72,7 +78,8 @@ watch(
 onBeforeUnmount(() => window.clearTimeout(timer))
 
 const semTela = computed(() => props.tela === null)
-/** Só o perfil do Instagram tem links para o leitor de tela e o teclado. */
+/** Com o perfil do Instagram, a grade acompanha o mouse (pointer-events). Para teclado e leitor de
+ *  tela o aparelho é sempre decorativo: os posts acessíveis ficam na própria SecaoInstagram. */
 const comLinks = computed(() => !semTela.value && exibida.value?.tipo === 'instagram' && !!props.instagram)
 
 const segmentoDe = (slug: string) => props.segmentos.find((s) => s.slug === slug) ?? props.segmento
@@ -119,8 +126,8 @@ watch(
     ref="raiz"
     class="viajante"
     :class="{ 'sem-tela': semTela, 'com-links': comLinks }"
-    :aria-hidden="comLinks ? undefined : 'true'"
-    :inert="comLinks ? undefined : true"
+    aria-hidden="true"
+    inert
   >
     <div class="aparelho">
       <div class="scr">

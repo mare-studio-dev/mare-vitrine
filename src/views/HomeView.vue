@@ -127,10 +127,9 @@ useEventListener(
     if (!ativoViajante.value || paradaAtual.value !== 'passos') return
     const el = document.getElementById('passos')
     if (!el) return
-    // Mesmo percurso do trigger da parada: do topo a 60% da tela até o fim a 40%.
+    // Mesmo percurso do trigger da parada: do topo no meio da tela até o fim no meio da tela.
     const caixa = el.getBoundingClientRect()
-    const percurso = caixa.height + window.innerHeight * 0.2
-    const progresso = (window.innerHeight * 0.6 - caixa.top) / Math.max(percurso, 1)
+    const progresso = (window.innerHeight / 2 - caixa.top) / Math.max(caixa.height, 1)
     passoConversa.value = Math.min(3, Math.max(0, Math.floor(progresso * 4)))
   },
   { passive: true },

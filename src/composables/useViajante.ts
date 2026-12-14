@@ -126,20 +126,26 @@ export function useViajante(opcoes: Opcoes) {
     if (minha !== geracao) return
     modulo.gsap.registerPlugin(modulo.ScrollTrigger)
     gsapAtual = modulo
-    gatilhos = secoes().map((el) =>
-      modulo.ScrollTrigger.create({
+    gatilhos = secoes().map((el) => {
+      // Um bloco sem id próprio (o do Instagram) diz o nome da parada em data-parada.
+      const nome = el.dataset.parada || el.id
+      // Numa rolagem rápida que passa por cima da seção inteira, o ScrollTrigger chama a entrada
+      // e a saída no mesmo tick, com a seção já inativa: essa não vira parada.
+      const entrar = (self: { isActive: boolean }) => {
+        if (!self.isActive) return
+        mover(ladoDe(nome))
+        aoParar(nome)
+      }
+      // Janelas contíguas (a seção que cruza o meio da tela), sem sobreposição: em qualquer ponto
+      // da rolagem há uma só seção ativa, descendo ou subindo.
+      return modulo.ScrollTrigger.create({
         trigger: el,
-        start: 'top 60%',
-        end: 'bottom 40%',
-        onToggle: (self) => {
-          if (!self.isActive) return
-          // Um bloco sem id próprio (o do Instagram) diz o nome da parada em data-parada.
-          const nome = el.dataset.parada || el.id
-          mover(ladoDe(nome))
-          aoParar(nome)
-        },
-      }),
-    )
+        start: 'top center',
+        end: 'bottom center',
+        onEnter: entrar,
+        onEnterBack: entrar,
+      })
+    })
     pronto.value = true
   }
 

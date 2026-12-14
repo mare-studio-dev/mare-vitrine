@@ -59,11 +59,11 @@ test('tela plano 2 mostra o mini painel', () => {
   expect(w.text()).toContain(config.painelDemo.tituloPainel)
 })
 
-test('tela instagram sem aria-hidden, sem inert e com links', () => {
+test('tela instagram mostra o perfil, mas a raiz continua aria-hidden e inert (os posts acessíveis ficam na seção)', () => {
   const w = montar({ tipo: 'instagram' }, { instagram: dados })
   const raiz = w.get('.viajante')
-  expect(raiz.attributes('aria-hidden')).toBeUndefined()
-  expect(raiz.attributes('inert')).toBeUndefined()
+  expect(raiz.attributes('aria-hidden')).toBe('true')
+  expect(raiz.attributes('inert')).toBeDefined()
   const links = w.findAll('a').map((a) => a.attributes('href'))
   expect(links).toContain(dados.posts[1].link)
 })
@@ -126,4 +126,25 @@ test('a camada do useViajante é a raiz; a passagem só acontece descendo do her
   espiao.opcoes!.aoParar('provas')
   expect(espiao.passar).toHaveBeenCalledWith(caixaHero, 'direita')
   expect(w.emitted('parar')!.map(([s]) => s)).toEqual(['precos', 'provas', 'hero', 'provas'])
+})
+
+test('voltar para a mesma tela que está à mostra troca direto, sem a água cobrir', async () => {
+  vi.useFakeTimers()
+  const w = montar({ tipo: 'modelo', slug: 'confeitaria' }, { reduzirMovimento: false })
+  await w.setProps({ tela: null }) // subiu para o hero: o aparelho some e guarda a tela
+  await w.setProps({ tela: { tipo: 'modelo', slug: 'confeitaria' } }) // desceu de novo para as provas
+  expect(w.get('.tide').classes()).not.toContain('cover')
+  expect(w.text()).toContain(config.segmentos[0].modeloExemplo.nomeNegocio)
+})
+
+test('pedir de volta a tela à mostra no meio de uma troca cancela a água', async () => {
+  vi.useFakeTimers()
+  const w = montar({ tipo: 'conversa', passo: 0 }, { reduzirMovimento: false })
+  await w.setProps({ tela: { tipo: 'plano', indice: 3 } })
+  expect(w.get('.tide').classes()).toContain('cover')
+  await w.setProps({ tela: { tipo: 'conversa', passo: 0 } })
+  expect(w.get('.tide').classes()).not.toContain('cover')
+  vi.runAllTimers()
+  await nextTick()
+  expect(w.find('.horario').exists()).toBe(false) // continua na conversa
 })

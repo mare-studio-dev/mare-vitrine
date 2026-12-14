@@ -39,18 +39,29 @@ const secao = (nome: string, id: string) =>
 
 const Viajante = { name: 'CelularViajante' }
 
+/** Ouvintes de "change" das media queries, para ligar "reduzir movimento" com a página aberta. */
+let ouvintesMedia: { q: string; fn: (e: { matches: boolean }) => void }[] = []
+
 function janela(largura: number, reduzir = false) {
   window.innerWidth = largura
+  ouvintesMedia = []
   window.matchMedia = ((q: string) => ({
     matches: reduzir && q.includes('reduce'),
     media: q,
-    addEventListener() {},
+    addEventListener(_tipo: string, fn: (e: { matches: boolean }) => void) {
+      ouvintesMedia.push({ q, fn })
+    },
     removeEventListener() {},
     addListener() {},
     removeListener() {},
     onchange: null,
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia
+}
+
+/** O sistema liga ou desliga "reduzir movimento" com a página aberta. */
+function mudarReduzirMovimento(reduzir: boolean) {
+  for (const { q, fn } of ouvintesMedia) if (q.includes('reduce')) fn({ matches: reduzir && q.includes('reduce') })
 }
 
 const larguraOriginal = window.innerWidth
@@ -61,8 +72,9 @@ afterEach(() => {
   window.matchMedia = matchMediaOriginal
 })
 
-function montar() {
+function montar(anexar = false) {
   return mount(HomeView, {
+    attachTo: anexar ? document.body : undefined,
     global: {
       stubs: {
         HeroMare: Hero,
@@ -141,16 +153,44 @@ test('com reduzir movimento, mesmo em 1366, sem CelularViajante e Instagram em f
   expect(acharSecao(w, 'SecaoInstagram').props('modo')).toBe('faixa')
 })
 
-test('trocar a largura de 1366 para 800 desmonta o viajante', async () => {
+/** No meio da home (preços): celular do hero escondido, painel sem site, raias abertas. */
+async function emCenaNosPrecos(w: ReturnType<typeof montar>) {
+  await parar(w, 'precos')
+  await nextTick()
+  expect(w.getComponent(Hero).props('celularOculto')).toBe(true)
+  expect(acharSecao(w, 'DemoPainel').props('semSite')).toBe(true)
+  expect(w.get('.home').classes()).toContain('viajando')
+}
+
+/** Tudo de volta aos blocos: viajante desmontado, celular do hero visível, painel com site. */
+function emBlocos(w: ReturnType<typeof montar>) {
+  expect(w.findComponent(Viajante).exists()).toBe(false)
+  expect(w.getComponent(Hero).props('celularOculto')).toBe(false)
+  expect(acharSecao(w, 'DemoPainel').props('semSite')).toBe(false)
+  expect(w.get('.home').classes()).not.toContain('viajando')
+  expect(acharSecao(w, 'SecaoInstagram').props('modo')).toBe('faixa')
+}
+
+test('trocar a largura de 1366 para 800 no meio da home desmonta o viajante e volta aos blocos', async () => {
   janela(1366)
   const w = montar()
   await carregar()
   expect(w.findComponent(Viajante).exists()).toBe(true)
+  await emCenaNosPrecos(w)
   window.innerWidth = 800
   window.dispatchEvent(new Event('resize'))
   await nextTick()
-  expect(w.findComponent(Viajante).exists()).toBe(false)
-  expect(acharSecao(w, 'SecaoInstagram').props('modo')).toBe('faixa')
+  emBlocos(w)
+})
+
+test('ligar "reduzir movimento" no meio da home desmonta o viajante e volta aos blocos', async () => {
+  janela(1366)
+  const w = montar()
+  await carregar()
+  await emCenaNosPrecos(w)
+  mudarReduzirMovimento(true)
+  await nextTick()
+  emBlocos(w)
 })
 
 test('cada parada escolhe a tela; hover em Canais força o plano e sair da seção limpa', async () => {
@@ -210,4 +250,25 @@ test('o celular do hero se esconde depois da passagem e volta ao subir para o he
   await nextTick()
   expect(hero.props('celularOculto')).toBe(false)
   expect(w.getComponent(Viajante).props('tela')).toBeNull()
+})
+
+test('a conversa dos passos avança no mesmo percurso do trigger (do meio da tela ao meio da tela)', async () => {
+  janela(1366)
+  window.innerHeight = 800
+  const w = montar(true)
+  await carregar()
+  await parar(w, 'passos')
+  const el = document.getElementById('passos')!
+  const caixa = (top: number) => () => ({ top, height: 1000 }) as DOMRect
+  // Topo da seção no meio da tela: início do percurso.
+  el.getBoundingClientRect = caixa(400)
+  window.dispatchEvent(new Event('scroll'))
+  await nextTick()
+  expect(w.getComponent(Viajante).props('tela')).toEqual({ tipo: 'conversa', passo: 0 })
+  // Três quartos da seção já passaram do meio: último passo (3).
+  el.getBoundingClientRect = caixa(-350)
+  window.dispatchEvent(new Event('scroll'))
+  await nextTick()
+  expect(w.getComponent(Viajante).props('tela')).toEqual({ tipo: 'conversa', passo: 3 })
+  w.unmount()
 })
