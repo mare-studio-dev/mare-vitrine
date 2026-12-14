@@ -75,4 +75,28 @@ describe('tokenAtual', () => {
     await tokenAtual(env, AGORA, rede, aoRenovar)
     await expect(Promise.all(agendadas)).resolves.toBeDefined()
   })
+
+  it('sem o binding IG_KV: usa IG_TOKEN e nunca tenta renovar', async () => {
+    const agendadas: Promise<unknown>[] = []
+    const f = vi.fn() as unknown as typeof fetch
+    const env = { IG_TOKEN: 'token-do-segredo' } as unknown as Env
+    expect(await tokenAtual(env, AGORA, f, (p) => void agendadas.push(p))).toBe('token-do-segredo')
+    expect(agendadas).toHaveLength(0)
+    expect(f).not.toHaveBeenCalled()
+  })
+
+  it('sem token nenhum (KV vazio e sem IG_TOKEN): devolve null e não renova', async () => {
+    const { kv } = kvFalso()
+    const agendadas: Promise<unknown>[] = []
+    const f = vi.fn() as unknown as typeof fetch
+    const env = { IG_KV: kv } as unknown as Env
+    expect(await tokenAtual(env, AGORA, f, (p) => void agendadas.push(p))).toBeNull()
+    expect(agendadas).toHaveLength(0)
+    expect(f).not.toHaveBeenCalled()
+  })
+
+  it('sem KV e sem IG_TOKEN: devolve null', async () => {
+    const env = {} as unknown as Env
+    expect(await tokenAtual(env, AGORA, vi.fn() as unknown as typeof fetch, () => {})).toBeNull()
+  })
 })

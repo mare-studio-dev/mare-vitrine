@@ -208,4 +208,11 @@ describe('responderInstagram', () => {
     const r = await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
     expect(r.status).toBe(503)
   })
+
+  it('sem token: 503 na hora, sem chamar a Meta', async () => {
+    const fetchFalso = vi.fn()
+    const r = await responderInstagram({ token: async () => null, fetch: fetchFalso as unknown as typeof fetch })
+    expect(r.status).toBe(503)
+    expect(fetchFalso).not.toHaveBeenCalled()
+  })
 })

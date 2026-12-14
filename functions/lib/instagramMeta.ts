@@ -113,11 +113,12 @@ async function buscar<T>(fetchFn: typeof fetch, caminho: string, campos: string,
  * estranha) vira 503 genérico: o corpo nunca carrega o token nem a mensagem da Meta.
  */
 export async function responderInstagram(deps: {
-  token: () => Promise<string>
+  token: () => Promise<string | null>
   fetch: typeof fetch
 }): Promise<Response> {
   try {
     const token = await deps.token()
+    if (!token) return indisponivel()
     const [perfil, midias] = await Promise.all([
       buscar<PerfilMeta>(deps.fetch, '/me', CAMPOS_PERFIL, token),
       buscar<{ data?: MidiaMeta[] }>(deps.fetch, '/me/media', CAMPOS_MIDIA, token, '&limit=12'),

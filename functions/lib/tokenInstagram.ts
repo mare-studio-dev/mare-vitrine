@@ -3,8 +3,10 @@
 import { precisaRenovar } from './instagramMeta'
 
 export interface Env {
-  IG_TOKEN: string
-  IG_KV: KVNamespace
+  /** Segredo do projeto na Cloudflare; pode faltar enquanto o Arthur não configura. */
+  IG_TOKEN?: string
+  /** KV da renovação; sem ele a função usa só o IG_TOKEN e não renova. */
+  IG_KV?: KVNamespace
 }
 
 interface TokenGuardado {
@@ -28,7 +30,7 @@ async function lerGuardado(kv: KVNamespace): Promise<TokenGuardado | null> {
 }
 
 /** Renova o token e grava no KV. Qualquer falha é engolida: o token antigo segue valendo até vencer. */
-async function renovar(env: Env, token: string, agora: number, fetchFn: typeof fetch): Promise<void> {
+async function renovar(kv: KVNamespace, token: string, agora: number, fetchFn: typeof fetch): Promise<void> {
   try {
     const r = await fetchFn(
       `${URL_RENOVACAO}?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`,
@@ -37,22 +39,27 @@ async function renovar(env: Env, token: string, agora: number, fetchFn: typeof f
     const dados = (await r.json()) as { access_token?: unknown; expires_in?: unknown }
     if (typeof dados.access_token !== 'string' || typeof dados.expires_in !== 'number') return
     const novo: TokenGuardado = { token: dados.access_token, expiraEm: agora + dados.expires_in * 1000 }
-    await env.IG_KV.put(CHAVE_KV, JSON.stringify(novo))
+    await kv.put(CHAVE_KV, JSON.stringify(novo))
   } catch {
     // Sem renovação agora; a próxima requisição tenta de novo.
   }
 }
 
-/** Token em uso: o do KV se houver, senão o segredo. Agenda renovação (via aoRenovar) quando faltar pouco para vencer. */
+/**
+ * Token em uso: o do KV se houver, senão o segredo; null se não houver nenhum.
+ * Agenda renovação (via aoRenovar) quando faltar pouco para vencer, mas só se o KV estiver ligado.
+ */
 export async function tokenAtual(
   env: Env,
   agora: number,
   fetchFn: typeof fetch,
   aoRenovar: (p: Promise<unknown>) => void,
-): Promise<string> {
-  const guardado = (await lerGuardado(env.IG_KV)) ?? { token: env.IG_TOKEN, expiraEm: null }
-  if (precisaRenovar(guardado.expiraEm, agora)) {
-    aoRenovar(renovar(env, guardado.token, agora, fetchFn))
+): Promise<string | null> {
+  const kv = env.IG_KV
+  const guardado = (kv ? await lerGuardado(kv) : null) ?? (env.IG_TOKEN ? { token: env.IG_TOKEN, expiraEm: null } : null)
+  if (!guardado) return null
+  if (kv && precisaRenovar(guardado.expiraEm, agora)) {
+    aoRenovar(renovar(kv, guardado.token, agora, fetchFn))
   }
   return guardado.token
 }

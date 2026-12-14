@@ -72,4 +72,14 @@ describe('/api/instagram', () => {
     const { ctx } = contexto()
     expect(await (await onRequestGet(ctx)).text()).not.toContain('segredo-123')
   })
+
+  it('sem IG_TOKEN e sem IG_KV (projeto ainda sem configurar): 503 sem chamar a Meta', async () => {
+    vi.stubGlobal('caches', { default: cacheFalso() })
+    const f = vi.fn()
+    vi.stubGlobal('fetch', f)
+    const { ctx } = contexto({})
+    const r = await onRequestGet(ctx)
+    expect(r.status).toBe(503)
+    expect(f).not.toHaveBeenCalled()
+  })
 })
