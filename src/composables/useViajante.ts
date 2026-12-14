@@ -6,17 +6,32 @@ export interface Gsap {
   ScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger
 }
 
+/** Largura do `.conteudo` das seções: até 1240px, com 5vw de respiro de cada lado. */
+const LARGURA_CONTEUDO = 1240
+
+function sobraConteudo(alvo: HTMLElement): number {
+  return Math.min(LARGURA_CONTEUDO, window.innerWidth * 0.9) - alvo.offsetWidth
+}
+
+/** Valor de `x` em px, calculado pelo GSAP na hora do tween (função por alvo). */
+type ValorX = number | ((indice: number, alvo: HTMLElement) => number)
+
 /**
- * Para onde a camada vai em cada lado. A camada é `position: fixed`, começa centrada na vertical
- * do lado direito, então `x` é uma translação a partir dali: 0 = coluna da direita,
- * negativo = para a esquerda. Só transform e opacity. Números para ajustar na Tarefa 15.
+ * Para onde a camada vai em cada lado. A camada é `position: fixed`, encostada na borda direita
+ * do `.conteudo` e centrada na vertical, então `x` é uma translação a partir dali:
+ * 0 = coluna da direita, negativo = para a esquerda (até a borda esquerda do conteúdo).
+ * Só transform e opacity.
  */
-export const DESTINOS: Record<Lado, { x: number | string; opacity: number; scale: number }> = {
+export const DESTINOS: Record<Lado, { x: ValorX; opacity: number; scale: number }> = {
   direita: { x: 0, opacity: 1, scale: 1 },
-  esquerda: { x: '-62vw', opacity: 1, scale: 1 },
-  centro: { x: 0, opacity: 1, scale: 1 },
+  esquerda: { x: (_i, alvo) => -sobraConteudo(alvo), opacity: 1, scale: 1 },
+  centro: { x: (_i, alvo) => -sobraConteudo(alvo) / 2, opacity: 1, scale: 1 },
   fora: { x: 0, opacity: 0, scale: 0.9 },
 }
+
+/** Curva das viagens entre lados e da passagem do hero. */
+const CURVA = 'power3.inOut'
+const CURVA_PASSAGEM = 'power2.out'
 
 function ladoPadrao(secao: string): Lado {
   return PARADAS.find((p) => p.secao === secao)?.lado ?? 'fora'
@@ -30,7 +45,7 @@ function carregarPadrao(): Promise<Gsap> {
 }
 
 interface Opcoes {
-  camada: Ref<HTMLElement | null>
+  camada: Readonly<Ref<HTMLElement | null>>
   ativo: Ref<boolean>
   secoes: () => HTMLElement[]
   aoParar: (secao: string) => void
@@ -57,9 +72,35 @@ export function useViajante(opcoes: Opcoes) {
       opacity,
       scale,
       duration: 0.7,
-      ease: 'power3.inOut',
+      ease: CURVA,
       overwrite: 'auto',
     })
+  }
+
+  /**
+   * Passagem do hero: a camada aparece exatamente sobre `de` (o celular do hero), sem salto,
+   * e então desliza até o lado da parada. A conta usa o centro (transform-origin da camada).
+   */
+  function passar(de: DOMRect, lado: Lado) {
+    const el = camada.value
+    if (!gsapAtual || !el) return
+    const { gsap } = gsapAtual
+    gsap.killTweensOf(el)
+    gsap.set(el, { x: 0, y: 0, scale: 1 })
+    const base = el.getBoundingClientRect()
+    gsap.set(el, {
+      x: de.left + de.width / 2 - (base.left + base.width / 2),
+      y: de.top + de.height / 2 - (base.top + base.height / 2),
+      scale: base.width > 0 ? de.width / base.width : 1,
+      opacity: 1,
+    })
+    const { x, opacity, scale } = DESTINOS[lado]
+    gsap.to(el, { x, y: 0, opacity, scale, duration: 0.9, ease: CURVA_PASSAGEM, overwrite: 'auto' })
+  }
+
+  /** Recalcula início e fim dos triggers (ex.: a seção do Instagram apareceu). */
+  function atualizar() {
+    if (pronto.value) gsapAtual?.ScrollTrigger.refresh()
   }
 
   function desfazer() {
@@ -92,8 +133,10 @@ export function useViajante(opcoes: Opcoes) {
         end: 'bottom 40%',
         onToggle: (self) => {
           if (!self.isActive) return
-          mover(ladoDe(el.id))
-          aoParar(el.id)
+          // Um bloco sem id próprio (o do Instagram) diz o nome da parada em data-parada.
+          const nome = el.dataset.parada || el.id
+          mover(ladoDe(nome))
+          aoParar(nome)
         },
       }),
     )
@@ -115,5 +158,5 @@ export function useViajante(opcoes: Opcoes) {
     desfazer()
   })
 
-  return { pronto, mover }
+  return { pronto, mover, passar, atualizar }
 }

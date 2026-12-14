@@ -149,7 +149,7 @@ test('ladoDe substitui a consulta às paradas e mover usa o lado dado', async ()
   expect(falso.gsap.to).not.toHaveBeenCalled()
   await flushPromises()
   falso.gatilhos[0].config.onToggle({ isActive: true })
-  expect(falso.gsap.to.mock.calls.at(-1)![1]).toMatchObject({ x: 0, opacity: 1 })
+  expect(falso.gsap.to.mock.calls.at(-1)![1]).toMatchObject({ x: DESTINOS.centro.x, opacity: 1 })
   retorno.mover('esquerda')
   expect(falso.gsap.to.mock.calls.at(-1)![1].x).toBe(DESTINOS.esquerda.x)
   expect(DESTINOS.esquerda.x).not.toBe(DESTINOS.direita.x)
@@ -177,4 +177,54 @@ test('falha ao carregar o GSAP não quebra e deixa pronto = false', async () => 
   const { retorno } = montar({ carregarGsap: () => Promise.reject(new Error('rede')) })
   await flushPromises()
   expect(retorno.pronto.value).toBe(false)
+})
+
+test('data-parada vence o id do elemento (bloco do Instagram sem id próprio)', async () => {
+  const falso = gsapFalso()
+  const bloco = document.createElement('div')
+  bloco.dataset.parada = 'instagram'
+  const { aoParar } = montar({ carregarGsap: async () => falso.modulo, secoes: () => [bloco] })
+  await flushPromises()
+  falso.gatilhos[0].config.onToggle({ isActive: true })
+  expect(aoParar).toHaveBeenCalledWith('instagram')
+})
+
+test('passar coloca a camada sobre o retângulo dado e anima até o lado, só com transform e opacity', async () => {
+  const falso = gsapFalso()
+  const { retorno, camada } = montar({ carregarGsap: async () => falso.modulo })
+  await flushPromises()
+  const el = camada.value!
+  el.getBoundingClientRect = () => ({ left: 1000, top: 100, width: 200, height: 400 }) as DOMRect
+  retorno.passar({ left: 900, top: 50, width: 100, height: 200 } as DOMRect, 'direita')
+  const colocar = falso.gsap.set.mock.calls.at(-1)!
+  expect(colocar[0]).toBe(el)
+  // Centro do hero (950, 150) menos o centro da camada (1100, 300); metade do tamanho.
+  expect(colocar[1]).toMatchObject({ x: -150, y: -150, scale: 0.5, opacity: 1 })
+  const [alvo, vars] = falso.gsap.to.mock.calls.at(-1)!
+  expect(alvo).toBe(el)
+  expect(vars).toMatchObject({ x: DESTINOS.direita.x, y: 0, scale: 1, opacity: 1 })
+  for (const k of Object.keys(vars)) expect(['x', 'y', 'scale', 'opacity', 'duration', 'ease', 'overwrite']).toContain(k)
+})
+
+test('esquerda leva a camada até a borda esquerda do conteúdo (1240px no máximo)', () => {
+  const largura = window.innerWidth
+  window.innerWidth = 1920
+  const el = { offsetWidth: 260 } as HTMLElement
+  const x = DESTINOS.esquerda.x as (i: number, alvo: HTMLElement) => number
+  expect(x(0, el)).toBe(-(1240 - 260))
+  window.innerWidth = 1366
+  expect(x(0, el)).toBeCloseTo(-(1366 * 0.9 - 260))
+  window.innerWidth = largura
+})
+
+test('atualizar recalcula os triggers depois que o layout muda', async () => {
+  const falso = gsapFalso()
+  const refresh = vi.fn()
+  ;(falso.ScrollTrigger as unknown as { refresh: typeof refresh }).refresh = refresh
+  const { retorno } = montar({ carregarGsap: async () => falso.modulo })
+  retorno.atualizar() // antes de pronto: nada
+  expect(refresh).not.toHaveBeenCalled()
+  await flushPromises()
+  retorno.atualizar()
+  expect(refresh).toHaveBeenCalledTimes(1)
 })

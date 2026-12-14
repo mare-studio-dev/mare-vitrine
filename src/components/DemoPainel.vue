@@ -4,6 +4,8 @@ import { formatarPreco, lerPreco } from '../lib/preco'
 import type { Imagem } from '../tipos'
 
 const props = defineProps<{
+  /** Desktop com o celular viajante: o celular é o site, então a camada do site sai. */
+  semSite?: boolean
   painel: {
     titulo: string
     texto: string
@@ -15,6 +17,8 @@ const props = defineProps<{
   }
 }>()
 
+const emit = defineEmits<{ itens: [[string, number][]] }>()
+
 const id = useId()
 /** O que está escrito em cada campo; o site lê daqui. */
 const textos = reactive(props.painel.itens.map(([, preco]) => String(preco)))
@@ -22,6 +26,10 @@ const textos = reactive(props.painel.itens.map(([, preco]) => String(preco)))
 const realce = ref<number | null>(null)
 
 function mudar(indice: number) {
+  emit(
+    'itens',
+    props.painel.itens.map(([nome], i) => [nome, lerPreco(textos[i])]),
+  )
   realce.value = null
   requestAnimationFrame(() => (realce.value = indice))
 }
@@ -35,8 +43,8 @@ function mudar(indice: number) {
         <p class="lede">{{ painel.texto }}</p>
         <p class="nota">{{ painel.convite }}</p>
       </div>
-      <div class="camadas">
-        <div class="lay site">
+      <div class="camadas" :class="{ 'sem-site': semSite }">
+        <div v-if="!semSite" class="lay site">
           <img :src="painel.foto.src" :alt="painel.foto.alt" loading="lazy" decoding="async" />
           <div class="b">
             <h3>{{ painel.tituloSite }}</h3>
@@ -173,6 +181,17 @@ input {
   .edit {
     grid-template-columns: 0.9fr 1.1fr;
   }
+}
+
+/* Sem a camada do site, o painel fica sozinho e centrado na coluna. */
+.camadas.sem-site {
+  min-height: 0;
+  display: grid;
+  justify-items: center;
+}
+
+.camadas.sem-site .adm {
+  position: relative;
 }
 
 @media (max-width: 600px) {
