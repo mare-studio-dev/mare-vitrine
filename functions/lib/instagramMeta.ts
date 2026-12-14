@@ -101,10 +101,18 @@ function indisponivel(): Response {
   })
 }
 
+/** Erro com mensagem montada aqui (sem URL nem token), segura para ir ao log. */
+class FalhaMeta extends Error {}
+
+/** Registra nos logs da Cloudflare. Nunca passe o token nem URL que o contenha. */
+export function registrarErro(motivo: string): void {
+  console.error(`instagram: ${motivo}`)
+}
+
 async function buscar<T>(fetchFn: typeof fetch, caminho: string, campos: string, token: string, extra = ''): Promise<T> {
   const url = `${BASE_META}${caminho}?fields=${campos}${extra}&access_token=${encodeURIComponent(token)}`
   const r = await fetchFn(url)
-  if (!r.ok) throw new Error(`Meta respondeu ${r.status}`)
+  if (!r.ok) throw new FalhaMeta(`Meta respondeu ${r.status} em ${caminho}`)
   return (await r.json()) as T
 }
 
@@ -113,22 +121,31 @@ async function buscar<T>(fetchFn: typeof fetch, caminho: string, campos: string,
  * estranha) vira 503 genérico: o corpo nunca carrega o token nem a mensagem da Meta.
  */
 export async function responderInstagram(deps: {
-  token: () => Promise<string>
+  token: () => Promise<string | null>
   fetch: typeof fetch
 }): Promise<Response> {
   try {
     const token = await deps.token()
+    if (!token) {
+      registrarErro('sem token configurado (IG_TOKEN e KV vazios)')
+      return indisponivel()
+    }
     const [perfil, midias] = await Promise.all([
       buscar<PerfilMeta>(deps.fetch, '/me', CAMPOS_PERFIL, token),
       buscar<{ data?: MidiaMeta[] }>(deps.fetch, '/me/media', CAMPOS_MIDIA, token, '&limit=12'),
     ])
     const valida = validarResposta(montarResposta(perfil, midias.data ?? [], urlDeMidia))
-    if (!valida) return indisponivel()
+    if (!valida) {
+      registrarErro('resposta da Meta não passou na validação')
+      return indisponivel()
+    }
     return new Response(JSON.stringify(valida), {
       status: 200,
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
     })
-  } catch {
+  } catch (e) {
+    // A mensagem de um erro de rede pode trazer a URL com o token: só a nossa (FalhaMeta) vai ao log.
+    registrarErro(e instanceof FalhaMeta ? e.message : 'erro de rede ou resposta ilegível da Meta')
     return indisponivel()
   }
 }

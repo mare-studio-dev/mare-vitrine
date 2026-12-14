@@ -3,6 +3,8 @@ pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
 
 # Guarda o token renovado do Instagram (chave "ig:token").
-[[kv_namespaces]]
-binding = "IG_KV"
-id = "COLOQUE_AQUI_O_ID_DO_KV"
+# Fica comentado até o KV existir: com um id que não existe, o `wrangler pages deploy` falha.
+# Depois de `npx wrangler kv namespace create IG_KV`, tire os # e cole o id de verdade:
+# [[kv_namespaces]]
+# binding = "IG_KV"
+# id = "<id do KV>"

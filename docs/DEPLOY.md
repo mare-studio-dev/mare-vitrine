@@ -32,7 +32,7 @@ npx wrangler pages deploy dist --project-name mare-studio --branch main
 
 ## Instagram
 
-A seção do Instagram lê `/api/instagram`, uma Cloudflare Pages Function (`functions/api/instagram.ts`) que consulta a API do Instagram com Instagram Login. O token fica só no servidor. As imagens e os vídeos passam por `/api/instagram/midia`, que só aceita endereços do CDN da Meta. Se a Meta falhar, o token vencer ou o KV não estiver configurado, a função responde 503 e a seção some do site.
+A seção do Instagram lê `/api/instagram`, uma Cloudflare Pages Function (`functions/api/instagram.ts`) que consulta a API do Instagram com Instagram Login. O token fica só no servidor. As imagens e os vídeos passam por `/api/instagram/midia`, que só aceita endereços do CDN da Meta. Se a Meta falhar, o token vencer ou não houver token configurado, a função responde 503 e a seção some do site.
 
 ### O que falta fazer (uma vez só)
 
@@ -40,7 +40,7 @@ A seção do Instagram lê `/api/instagram`, uma Cloudflare Pages Function (`fun
 2. Pedir a permissão `instagram_business_basic` e adicionar a conta como testadora, se o app estiver em modo de desenvolvimento.
 3. Gerar o token de longa duração (60 dias) pelo painel do produto Instagram.
 4. Salvar o token como segredo `IG_TOKEN`: no painel da Cloudflare, **Workers & Pages → mare-studio → Settings → Variables and Secrets** (em Production e em Preview), ou no terminal: `npx wrangler pages secret put IG_TOKEN --project-name mare-studio`.
-5. Criar o KV: `npx wrangler kv namespace create IG_KV`, copiar o `id` que aparece e colar no `wrangler.toml`, no lugar de `COLOQUE_AQUI_O_ID_DO_KV`. Depois, em **Settings → Bindings**, conferir que `IG_KV` está ligado ao projeto.
+5. Criar o KV: `npx wrangler kv namespace create IG_KV` e copiar o `id` que aparece. No `wrangler.toml`, o bloco `[[kv_namespaces]]` está comentado (com um `id` que não existe, o deploy falharia): tire os `#` das três linhas e troque `<id do KV>` pelo `id` de verdade, no mesmo commit. Depois, em **Settings → Bindings**, conferir que `IG_KV` está ligado ao projeto. Enquanto o KV não existir, a função usa só o `IG_TOKEN` e não renova o token; sem `IG_TOKEN`, responde 503 sem chamar a Meta.
 6. Fazer um novo deploy (merge na `dev` ou na `main`).
 
 ### Como funciona a renovação

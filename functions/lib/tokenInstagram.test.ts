@@ -75,4 +75,68 @@ describe('tokenAtual', () => {
     await tokenAtual(env, AGORA, rede, aoRenovar)
     await expect(Promise.all(agendadas)).resolves.toBeDefined()
   })
+
+  it('sem o binding IG_KV: usa IG_TOKEN e nunca tenta renovar', async () => {
+    const agendadas: Promise<unknown>[] = []
+    const f = vi.fn() as unknown as typeof fetch
+    const env = { IG_TOKEN: 'token-do-segredo' } as unknown as Env
+    expect(await tokenAtual(env, AGORA, f, (p) => void agendadas.push(p))).toBe('token-do-segredo')
+    expect(agendadas).toHaveLength(0)
+    expect(f).not.toHaveBeenCalled()
+  })
+
+  it('sem token nenhum (KV vazio e sem IG_TOKEN): devolve null e não renova', async () => {
+    const { kv } = kvFalso()
+    const agendadas: Promise<unknown>[] = []
+    const f = vi.fn() as unknown as typeof fetch
+    const env = { IG_KV: kv } as unknown as Env
+    expect(await tokenAtual(env, AGORA, f, (p) => void agendadas.push(p))).toBeNull()
+    expect(agendadas).toHaveLength(0)
+    expect(f).not.toHaveBeenCalled()
+  })
+
+  it('sem KV e sem IG_TOKEN: devolve null', async () => {
+    const env = {} as unknown as Env
+    expect(await tokenAtual(env, AGORA, vi.fn() as unknown as typeof fetch, () => {})).toBeNull()
+  })
+
+  describe('log de erro da renovação', () => {
+    const espiar = () => vi.spyOn(console, 'error').mockImplementation(() => {})
+    const texto = (e: ReturnType<typeof espiar>) => e.mock.calls.flat().map(String).join(' | ')
+
+    it('Meta recusando a renovação registra o status, sem o token', async () => {
+      const e = espiar()
+      const { env, agendadas, aoRenovar } = montar()
+      const falha = vi.fn(async () => new Response('erro token-do-segredo', { status: 400 })) as unknown as typeof fetch
+      await tokenAtual(env, AGORA, falha, aoRenovar)
+      await Promise.all(agendadas)
+      expect(texto(e)).toMatch(/^instagram: .*renova.*400/)
+      expect(texto(e)).not.toContain('token-do-segredo')
+      e.mockRestore()
+    })
+
+    it('erro de rede com a URL na mensagem registra sem o token', async () => {
+      const e = espiar()
+      const { env, agendadas, aoRenovar } = montar()
+      const rede = vi.fn(async (u: string) => {
+        throw new Error('falhou ' + u)
+      }) as unknown as typeof fetch
+      await tokenAtual(env, AGORA, rede, aoRenovar)
+      await Promise.all(agendadas)
+      expect(texto(e)).toMatch(/^instagram: .*renova/)
+      expect(texto(e)).not.toContain('token-do-segredo')
+      expect(texto(e)).not.toContain('access_token')
+      e.mockRestore()
+    })
+
+    it('resposta sem access_token registra o motivo', async () => {
+      const e = espiar()
+      const { env, agendadas, aoRenovar } = montar()
+      const estranha = vi.fn(async () => new Response('{}', { status: 200 })) as unknown as typeof fetch
+      await tokenAtual(env, AGORA, estranha, aoRenovar)
+      await Promise.all(agendadas)
+      expect(texto(e)).toMatch(/^instagram: .*renova/)
+      e.mockRestore()
+    })
+  })
 })

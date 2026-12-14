@@ -93,8 +93,12 @@ export interface Pessoa {
   portfolio: Link
 }
 
+/** Trabalho feito para um cliente de verdade, ou projeto nosso (curso, hackathon). */
+export type TipoTrabalhoReal = 'cliente' | 'projeto'
+
 export interface Caso {
   nome: string
+  tipo: TipoTrabalhoReal
   /** Ramo do negócio, mostrado na linha da seção No ar. */
   segmento: string
   descricao: string
@@ -112,6 +116,7 @@ export interface Caso {
 
 export interface Projeto {
   nome: string
+  tipo: TipoTrabalhoReal
   /** Ramo do negócio, mostrado na linha da seção No ar. */
   segmento: string
   descricao: string
@@ -214,6 +219,8 @@ export interface VitrineConfig {
     titulo: string
     /** Rótulo pequeno acima do nome de cada plano na seção Canais. */
     rotuloCanal: string
+    /** Mensagem do WhatsApp de cada plano; {plano} vira o nome do plano em minúsculas. */
+    mensagemWhatsApp: string
     itens: Plano[]
     extras: string
   }
