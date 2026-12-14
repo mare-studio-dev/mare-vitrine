@@ -215,4 +215,56 @@ describe('responderInstagram', () => {
     expect(r.status).toBe(503)
     expect(fetchFalso).not.toHaveBeenCalled()
   })
+
+  describe('log de erro (console.error) sem token', () => {
+    const logs = () => {
+      const espiao = vi.spyOn(console, 'error').mockImplementation(() => {})
+      return {
+        texto: () => espiao.mock.calls.flat().map(String).join(' | '),
+        fim: () => espiao.mockRestore(),
+      }
+    }
+
+    it('Meta respondendo erro registra o status', async () => {
+      const l = logs()
+      const fetchFalso = async () => json({ error: { message: 'Token ' + token + ' expirou' } }, 500)
+      await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+      expect(l.texto()).toMatch(/^instagram: .*500/)
+      expect(l.texto()).not.toContain(token)
+      expect(l.texto()).not.toContain('graph.instagram.com')
+      l.fim()
+    })
+
+    it('erro de rede com o token na mensagem registra sem o token', async () => {
+      const l = logs()
+      const falha = async () => {
+        throw new Error('falhou https://graph.instagram.com/me?access_token=' + token)
+      }
+      await responderInstagram({ token: async () => token, fetch: falha as unknown as typeof fetch })
+      expect(l.texto()).toMatch(/^instagram: /)
+      expect(l.texto()).not.toContain(token)
+      expect(l.texto()).not.toContain('access_token')
+      l.fim()
+    })
+
+    it('resposta que não passa na validação registra o motivo', async () => {
+      const l = logs()
+      const fetchFalso = async (url: string | URL | Request) =>
+        String(url).includes('/me/media') ? json({ data: [] }) : json({ username: 'x', media_count: 0 })
+      await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+      expect(l.texto()).toMatch(/^instagram: .*valida/)
+      expect(l.texto()).not.toContain(token)
+      l.fim()
+    })
+
+    it('sucesso não registra nada', async () => {
+      const l = logs()
+      const fetchFalso = async (url: string | URL | Request) =>
+        String(url).includes('/me/media') ? json({ data: midias }) : json({ username: 'x', media_count: 3 })
+      const r = await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+      expect(r.status).toBe(200)
+      expect(l.texto()).toBe('')
+      l.fim()
+    })
+  })
 })

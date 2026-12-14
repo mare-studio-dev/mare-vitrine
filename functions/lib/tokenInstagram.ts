@@ -1,6 +1,6 @@
 // Leitura e renovação do token de longa duração do Instagram.
 // O token nunca sai daqui para o navegador nem vai para log.
-import { precisaRenovar } from './instagramMeta'
+import { precisaRenovar, registrarErro } from './instagramMeta'
 
 export interface Env {
   /** Segredo do projeto na Cloudflare; pode faltar enquanto o Arthur não configura. */
@@ -35,13 +35,20 @@ async function renovar(kv: KVNamespace, token: string, agora: number, fetchFn: t
     const r = await fetchFn(
       `${URL_RENOVACAO}?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`,
     )
-    if (!r.ok) return
+    if (!r.ok) {
+      registrarErro(`renovação do token recusada pela Meta (status ${r.status})`)
+      return
+    }
     const dados = (await r.json()) as { access_token?: unknown; expires_in?: unknown }
-    if (typeof dados.access_token !== 'string' || typeof dados.expires_in !== 'number') return
+    if (typeof dados.access_token !== 'string' || typeof dados.expires_in !== 'number') {
+      registrarErro('renovação do token voltou sem access_token ou expires_in')
+      return
+    }
     const novo: TokenGuardado = { token: dados.access_token, expiraEm: agora + dados.expires_in * 1000 }
     await kv.put(CHAVE_KV, JSON.stringify(novo))
   } catch {
-    // Sem renovação agora; a próxima requisição tenta de novo.
+    // Sem renovação agora; a próxima requisição tenta de novo. A mensagem do erro pode ter a URL com o token.
+    registrarErro('renovação do token falhou (rede, resposta ilegível ou KV)')
   }
 }
 
