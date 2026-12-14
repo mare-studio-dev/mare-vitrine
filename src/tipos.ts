@@ -24,7 +24,7 @@ export interface Link {
 
 export interface LinkNavegacao {
   texto: string
-  /** Âncora (#modelos) ou rota (/modelos). */
+  /** Âncora (#no-ar) ou rota (/modelos). */
   destino: string
 }
 
@@ -87,8 +87,14 @@ export interface Pessoa {
   portfolio: Link
 }
 
+/** Trabalho feito para um cliente de verdade, ou projeto nosso (curso, hackathon). */
+export type TipoTrabalhoReal = 'cliente' | 'projeto'
+
 export interface Caso {
   nome: string
+  tipo: TipoTrabalhoReal
+  /** Ramo do negócio, mostrado na linha da seção No ar. */
+  segmento: string
   descricao: string
   itens: string[]
   /** Texto antes do link, ou a legenda inteira quando não há link. */
@@ -104,9 +110,29 @@ export interface Caso {
 
 export interface Projeto {
   nome: string
+  tipo: TipoTrabalhoReal
+  /** Ramo do negócio, mostrado na linha da seção No ar. */
+  segmento: string
   descricao: string
   contexto?: string
   imagem: Imagem
+}
+
+export type TipoTrabalho = 'cliente' | 'projeto' | 'modelo'
+
+/** Uma linha da seção No ar: cliente, projeto ou modelo. */
+export interface Trabalho {
+  slug: string
+  nome: string
+  tipo: TipoTrabalho
+  segmento: string
+  miniatura: Imagem
+  /** O que o celular mostra ao passar o mouse. */
+  tela: { tipo: 'imagem'; imagem: Imagem; fundo?: string } | { tipo: 'modelo'; slug: string }
+  /** Cliente e projetos com detalhe (Ramon, Pires). */
+  caso?: Caso
+  /** Fluxo e HackIFC. */
+  projeto?: Projeto
 }
 
 export interface Pergunta {
@@ -185,6 +211,10 @@ export interface VitrineConfig {
   }
   planos: {
     titulo: string
+    /** Rótulo pequeno acima do nome de cada plano na seção Canais. */
+    rotuloCanal: string
+    /** Mensagem do WhatsApp de cada plano; {plano} vira o nome do plano em minúsculas. */
+    mensagemWhatsApp: string
     itens: Plano[]
     extras: string
   }
@@ -210,6 +240,13 @@ export interface VitrineConfig {
   projetosSecao: {
     titulo: string
   }
+  noAr: {
+    titulo: string
+    subtitulo: string
+    rotulos: Record<TipoTrabalho, string>
+    abrir: string
+    verModelo: string
+  }
   casos: Caso[]
   projetos: Projeto[]
   perguntas: {
@@ -217,10 +254,22 @@ export interface VitrineConfig {
     itens: Pergunta[]
   }
   chamadaFinal: {
+    grande: string
     titulo: string
     texto: string
     botao: string
-    foto: Imagem
+  }
+  /** Seção do Instagram. */
+  instagram: {
+    /** Endereço que devolve a RespostaInstagram. */
+    endpoint: string
+    usuario: string
+    titulo: string
+    texto: string
+    botao: string
+    url: string
+    rotuloReel: string
+    rotuloPost: string
   }
   rodape: {
     textoWhatsApp: string

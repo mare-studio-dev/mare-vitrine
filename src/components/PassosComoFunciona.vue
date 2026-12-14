@@ -5,7 +5,7 @@ defineProps<{ passos: { titulo: string; subtitulo: string; itens: Passo[] } }>()
 </script>
 
 <template>
-  <section class="faixa escura">
+  <section id="passos" class="faixa escura">
     <div class="conteudo">
       <h2>{{ passos.titulo }}</h2>
       <p class="lede">{{ passos.subtitulo }}</p>
