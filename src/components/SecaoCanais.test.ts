@@ -56,8 +56,20 @@ test("cada linha tem um link focável para o WhatsApp do plano", () => {
   const href = montar().findAll("li.canal a")[0].attributes("href")!;
   expect(href).toContain(`https://wa.me/${config.whatsapp.numero}`);
   expect(decodeURIComponent(href)).toContain(
-    "Oi! Quero saber mais sobre Landing page.",
+    "Oi! Vi o site de vocês e quero saber mais sobre o plano landing page.",
   );
+});
+
+test("mensagem do WhatsApp vem de config.planos.mensagemWhatsApp com {plano} trocado", () => {
+  const w = mount(SecaoCanais, {
+    props: {
+      planos: { ...config.planos, mensagemWhatsApp: "Teste {plano} fim" },
+      ativo: null,
+      numeroWhatsApp: config.whatsapp.numero,
+    },
+  });
+  const href = w.findAll("li.canal a")[2].attributes("href")!;
+  expect(decodeURIComponent(href)).toContain("Teste site com painel fim");
 });
 
 test("mostra o rótulo do canal e os extras", () => {

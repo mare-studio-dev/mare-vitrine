@@ -15,7 +15,7 @@ export function listaNoAr(c: Pick<VitrineConfig, 'casos' | 'projetos' | 'segment
   const casos: Trabalho[] = c.casos.map((caso) => ({
     slug: slugificar(caso.nome),
     nome: caso.nome,
-    tipo: caso.legenda.startsWith('Cliente') ? 'cliente' : 'projeto',
+    tipo: caso.tipo,
     segmento: caso.segmento,
     miniatura: caso.imagens.celular,
     tela: { tipo: 'imagem', imagem: caso.imagens.celular, fundo: caso.imagens.fundoCelular },
@@ -24,7 +24,7 @@ export function listaNoAr(c: Pick<VitrineConfig, 'casos' | 'projetos' | 'segment
   const projetos: Trabalho[] = c.projetos.map((projeto) => ({
     slug: slugificar(projeto.nome),
     nome: projeto.nome,
-    tipo: 'projeto',
+    tipo: projeto.tipo,
     segmento: projeto.segmento,
     miniatura: projeto.imagem,
     tela: { tipo: 'imagem', imagem: projeto.imagem },

@@ -52,3 +52,27 @@ test('slugificar tira acentos e usa hífen', () => {
   expect(slugificar('Ramon Autopeças')).toBe('ramon-autopecas')
   expect(slugificar('  Salão e barbearia ')).toBe('salao-e-barbearia')
 })
+
+test('cliente ou projeto vem do campo tipo, não da legenda', () => {
+  const [ramon, pires] = config.casos
+  const trocados = listaNoAr({
+    ...config,
+    casos: [
+      { ...ramon, tipo: 'projeto', legenda: 'Cliente. No ar em ' },
+      { ...pires, tipo: 'cliente', legenda: 'Projeto Integrador.' },
+    ],
+  })
+  expect(trocados[0].tipo).toBe('projeto')
+  expect(trocados[1].tipo).toBe('cliente')
+})
+
+test('config marca o tipo de cada caso e projeto', () => {
+  expect(config.casos.map((c) => [c.nome, c.tipo])).toEqual([
+    ['Ramon Autopeças', 'cliente'],
+    ['Panificadora Pires', 'projeto'],
+  ])
+  expect(config.projetos.map((p) => [p.nome, p.tipo])).toEqual([
+    ['Fluxo', 'projeto'],
+    ['HackIFC', 'projeto'],
+  ])
+})
