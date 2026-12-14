@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { RespostaInstagram } from '../../lib/instagram'
 import type { VitrineConfig } from '../../tipos'
 
@@ -7,10 +7,37 @@ import type { VitrineConfig } from '../../tipos'
 // Os links ficam fora do Tab (tabindex -1): o teclado usa a lista so-leitor da SecaoInstagram.
 const props = defineProps<{ dados: RespostaInstagram; textos: Pick<VitrineConfig['instagram'], 'rotuloReel' | 'rotuloPost' | 'rotuloContagemUm' | 'rotuloContagemVarios'> }>()
 
+const emit = defineEmits<{ /** Todas as imagens falharam: o celular sai de cena como se não houvesse dados. */ vazio: [] }>()
+
+// Imagem que falha some, nunca fica quebrada (como os `falhas` da SecaoInstagram).
+/** Posts cuja imagem (da grade ou capa do Reel) falhou: saem de vez. */
+const falhas = ref<Set<string>>(new Set())
+/** Reels cujo vídeo falhou: perdem o destaque e ficam na grade pela capa. */
+const videosFalhos = ref<Set<string>>(new Set())
+const avatarFalhou = ref(false)
+
+const posts = computed(() => props.dados.posts.filter((p) => !falhas.value.has(p.id)))
 // O primeiro Reel que tem vídeo, onde estiver; sem vídeo, o post fica na grade como imagem.
-const destaque = computed(() => props.dados.posts.find((p) => p.tipo === 'video' && p.video) ?? null)
-const grade = computed(() => props.dados.posts.filter((p) => p !== destaque.value))
+const destaque = computed(
+  () => posts.value.find((p) => p.tipo === 'video' && p.video && !videosFalhos.value.has(p.id)) ?? null,
+)
+const grade = computed(() => posts.value.filter((p) => p !== destaque.value))
 const inicial = computed(() => props.dados.perfil.usuario.charAt(0).toUpperCase())
+
+function falhou(id: string) {
+  falhas.value = new Set(falhas.value).add(id)
+}
+
+function videoFalhou(id: string) {
+  videosFalhos.value = new Set(videosFalhos.value).add(id)
+}
+
+watch(
+  () => posts.value.length,
+  (n) => {
+    if (n === 0) emit('vazio')
+  },
+)
 
 /** Sobra de 1 ou 2 posts na última linha: as células se esticam, sem buraco. */
 function classe(i: number): string {
@@ -43,7 +70,13 @@ onBeforeUnmount(() => observador?.disconnect())
   <div class="tela-ig">
     <header class="cab">
       <span class="avatar">
-        <img v-if="dados.perfil.foto" :src="dados.perfil.foto" alt="" referrerpolicy="no-referrer" />
+        <img
+          v-if="dados.perfil.foto && !avatarFalhou"
+          :src="dados.perfil.foto"
+          alt=""
+          referrerpolicy="no-referrer"
+          @error="avatarFalhou = true"
+        />
         <template v-else>{{ inicial }}</template>
       </span>
       <div>
@@ -61,14 +94,23 @@ onBeforeUnmount(() => observador?.disconnect())
       tabindex="-1"
       :aria-label="destaque.legenda || textos.rotuloReel"
     >
+      <!-- A capa vai num <img> atrás do vídeo: o poster do <video> não avisa quando falha. -->
+      <img
+        class="capa"
+        :src="destaque.imagem"
+        alt=""
+        decoding="async"
+        referrerpolicy="no-referrer"
+        @error="falhou(destaque.id)"
+      />
       <video
         ref="video"
         :src="destaque.video"
-        :poster="destaque.imagem"
         muted
         loop
         playsinline
         preload="none"
+        @error="videoFalhou(destaque.id)"
       />
       <span class="selo">{{ textos.rotuloReel }}</span>
     </a>
@@ -81,7 +123,14 @@ onBeforeUnmount(() => observador?.disconnect())
           tabindex="-1"
           :aria-label="p.legenda || textos.rotuloPost"
         >
-          <img :src="p.imagem" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          <img
+            :src="p.imagem"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            @error="falhou(p.id)"
+          />
         </a>
       </li>
     </ul>
@@ -149,7 +198,10 @@ onBeforeUnmount(() => observador?.disconnect())
   background: var(--color-babitonga);
 }
 
-.reel video {
+.reel video,
+.reel .capa {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;

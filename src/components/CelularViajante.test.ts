@@ -7,6 +7,7 @@ import { validarResposta, type RespostaInstagram } from '../lib/instagram'
 import { listaNoAr } from '../lib/noAr'
 import type { TelaViajante } from '../lib/viajante'
 import CelularViajante from './CelularViajante.vue'
+import TelaPerfilInstagram from './telas/TelaPerfilInstagram.vue'
 
 // O GSAP não roda no jsdom: o composable vira um espião que guarda as opções recebidas.
 const espiao = vi.hoisted(() => ({
@@ -156,4 +157,11 @@ test('pedir de volta a tela à mostra no meio de uma troca cancela a água', asy
   vi.runAllTimers()
   await nextTick()
   expect(w.find('.horario').exists()).toBe(false) // continua na conversa
+})
+
+test('perfil do Instagram sem nenhuma imagem de pé avisa a home (instagram-vazio)', async () => {
+  const w = montar({ tipo: 'instagram' }, { instagram: dados })
+  w.getComponent(TelaPerfilInstagram).vm.$emit('vazio')
+  await nextTick()
+  expect(w.emitted('instagram-vazio')).toHaveLength(1)
 })

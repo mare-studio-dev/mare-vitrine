@@ -36,7 +36,11 @@ const props = defineProps<{
   retanguloHero: () => DOMRect | null
 }>()
 
-const emit = defineEmits<{ parar: [secao: string] }>()
+const emit = defineEmits<{
+  parar: [secao: string]
+  /** Todas as imagens do perfil falharam: a home trata como Instagram sem dados (parada fora). */
+  'instagram-vazio': []
+}>()
 
 /** Quando a água cobre a tela e o conteúdo troca (mais curta que a do hero: troca por hover). */
 const TEMPO_TROCA_MS = 420
@@ -177,6 +181,7 @@ watch(
             v-else-if="exibida.tipo === 'instagram' && instagram"
             :dados="instagram"
             :textos="textosInstagram"
+            @vazio="emit('instagram-vazio')"
           />
         </template>
         <div class="tide" :class="{ cover: cobrindo }">

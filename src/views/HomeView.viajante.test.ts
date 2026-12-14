@@ -1,6 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick } from 'vue'
 import { afterEach, expect, test, vi } from 'vitest'
+import CelularViajante from '../components/CelularViajante.vue'
+import fixture from '../lib/__fixtures__/instagram.json'
+import { validarResposta } from '../lib/instagram'
 import HomeView from './HomeView.vue'
 
 // Integração: HomeView + CelularViajante + useViajante de verdade; só o GSAP é falso.
@@ -12,7 +15,7 @@ interface Gatilho {
   onLeave?: (self: { isActive: boolean }) => void
   onLeaveBack?: (self: { isActive: boolean }) => void
 }
-const falso = vi.hoisted(() => ({ gatilhos: [] as Gatilho[] }))
+const falso = vi.hoisted(() => ({ gatilhos: [] as Gatilho[], instagram: null as null | { value: unknown } }))
 
 vi.mock('gsap', () => ({
   gsap: { registerPlugin() {}, to() {}, set() {}, killTweensOf() {} },
@@ -26,6 +29,13 @@ vi.mock('gsap/ScrollTrigger', () => ({
     refresh() {},
   },
 }))
+// Os dados do Instagram entram pelo teste (sem rede nem IntersectionObserver).
+vi.mock('../composables/useInstagram', async () => {
+  const { ref } = await import('vue')
+  const dados = ref(null)
+  falso.instagram = dados
+  return { useInstagram: () => ({ dados, estado: ref('esperando') }) }
+})
 vi.mock('vue-router', () => ({ useRoute: () => ({ name: 'home', params: {} }) }))
 
 const Hero = defineComponent({
@@ -38,6 +48,7 @@ const larguraOriginal = window.innerWidth
 afterEach(() => {
   window.innerWidth = larguraOriginal
   falso.gatilhos = []
+  if (falso.instagram) falso.instagram.value = null
 })
 
 const gatilho = (id: string) => {
@@ -72,5 +83,23 @@ test('descer até as provas e subir de novo devolve a parada ao hero e o celular
   await nextTick()
   expect(hero.props('celularOculto')).toBe(false)
   expect(w.get('.viajante').classes()).toContain('sem-tela')
+  w.unmount()
+})
+
+test('perfil do Instagram sem nenhuma imagem de pé: a parada do Instagram vira fora, como sem dados', async () => {
+  window.innerWidth = 1366
+  const w = mount(HomeView, { attachTo: document.body, global: { stubs: { HeroMare: Hero } } })
+  await vi.dynamicImportSettled()
+  await flushPromises()
+  await vi.dynamicImportSettled()
+  await flushPromises()
+  falso.instagram!.value = validarResposta(fixture)
+  await nextTick()
+  const celular = w.getComponent(CelularViajante)
+  const ladoDe = () => (celular.props('ladoDe') as (s: string) => string)('instagram')
+  expect(ladoDe()).not.toBe('fora')
+  celular.vm.$emit('instagram-vazio')
+  await nextTick()
+  expect(ladoDe()).toBe('fora')
   w.unmount()
 })

@@ -39,7 +39,9 @@ const link = useLinkWhatsApp()
 // A busca só começa quando a âncora vazia chega perto da tela; sem dados, a seção some.
 const ancoraInstagram = ref<HTMLElement | null>(null)
 const { dados: dadosInstagram } = useInstagram(ancoraInstagram, config.instagram.endpoint)
-const temInstagram = computed(() => dadosInstagram.value !== null)
+/** O celular avisou que todas as imagens do perfil falharam: a parada fica como sem dados. */
+const instagramSemImagens = ref(false)
+const temInstagram = computed(() => dadosInstagram.value !== null && !instagramSemImagens.value)
 
 // ---- Celular viajante (desktop, sem "reduzir movimento") ----
 // Abaixo de 1024px ou com "reduzir movimento" nada viaja: as seções ficam em blocos.
@@ -188,6 +190,7 @@ useEventListener(
       :lado-de="ladoDe"
       :retangulo-hero="retanguloHero"
       @parar="aoParar"
+      @instagram-vazio="instagramSemImagens = true"
     />
   </div>
 </template>

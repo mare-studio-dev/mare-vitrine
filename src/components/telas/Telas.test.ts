@@ -162,3 +162,59 @@ test('TelaPlano 3 mostra 5 horários', () => {
   expect(w.findAll('.horario')).toHaveLength(5)
   expect(w.findAll('.horario.ocupado')).toHaveLength(2)
 })
+
+// Foco 1: imagem que falha some, nunca aparece quebrada.
+const soImagens: RespostaInstagram = {
+  perfil: dados.perfil,
+  posts: [...dados.posts, { ...dados.posts[1], id: 'quinto', link: 'https://www.instagram.com/marestudio.dev/p/quinto/' }].map((p) => ({ ...p, tipo: 'carrossel' as const })),
+}
+
+test('TelaPerfilInstagram: imagem da grade que falha tira o post, e a grade continua sem buraco', async () => {
+  const w = mount(TelaPerfilInstagram, { props: { dados: soImagens, textos: config.instagram } })
+  expect(w.findAll('.grade li')).toHaveLength(5) // 5 % 3 = 2: as duas últimas esticam
+  expect(w.findAll('.grade li.meia')).toHaveLength(2)
+  await w.findAll('.grade img')[1].trigger('error')
+  const celulas = w.findAll('.grade li')
+  expect(celulas).toHaveLength(4) // 4 % 3 = 1: a última ocupa a linha toda
+  expect(celulas.map((c) => c.get('a').attributes('href'))).not.toContain(soImagens.posts[1].link)
+  expect(celulas.filter((c) => c.classes('larga'))).toHaveLength(1)
+  expect(celulas[3].classes()).toContain('larga')
+  expect(w.emitted('vazio')).toBeUndefined()
+})
+
+test('TelaPerfilInstagram: foto de perfil que falha vira a inicial', async () => {
+  const w = mount(TelaPerfilInstagram, { props: { dados, textos: config.instagram } })
+  await w.get('.avatar img').trigger('error')
+  expect(w.find('.avatar img').exists()).toBe(false)
+  expect(w.get('.avatar').text()).toBe('M')
+})
+
+test('TelaPerfilInstagram: capa do Reel que falha tira o destaque e o post', async () => {
+  const w = mount(TelaPerfilInstagram, { props: { dados: comVideo, textos: config.instagram } })
+  await w.get('.reel img').trigger('error')
+  expect(w.find('.reel').exists()).toBe(false)
+  expect(w.find('video').exists()).toBe(false)
+  expect(w.findAll('.grade li a').map((a) => a.attributes('href'))).not.toContain(comVideo.posts[0].link)
+})
+
+test('TelaPerfilInstagram: vídeo do Reel que falha tira o destaque; o post fica na grade pela capa', async () => {
+  const w = mount(TelaPerfilInstagram, { props: { dados: comVideo, textos: config.instagram } })
+  await w.get('video').trigger('error')
+  expect(w.find('.reel').exists()).toBe(false)
+  expect(w.findAll('.grade li a').map((a) => a.attributes('href'))).toContain(comVideo.posts[0].link)
+})
+
+test('TelaPerfilInstagram: se todos os posts falham, avisa (vazio) para o celular sair de cena', async () => {
+  const w = mount(TelaPerfilInstagram, { props: { dados: comVideo, textos: config.instagram } })
+  await w.get('.reel img').trigger('error')
+  for (let i = w.findAll('.grade img').length; i > 0; i--) await w.findAll('.grade img')[0].trigger('error')
+  expect(w.findAll('.grade li')).toHaveLength(0)
+  expect(w.emitted('vazio')).toHaveLength(1)
+})
+
+test('TelaPerfilInstagram: Reel e posts fora do Tab (tabindex -1)', () => {
+  const w = mount(TelaPerfilInstagram, { props: { dados: comVideo, textos: config.instagram } })
+  const links = w.findAll('a')
+  expect(links.length).toBe(comVideo.posts.length)
+  for (const a of links) expect(a.attributes('tabindex')).toBe('-1')
+})
