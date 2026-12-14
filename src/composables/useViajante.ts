@@ -33,6 +33,9 @@ export const DESTINOS: Record<Lado, { x: ValorX; opacity: number; scale: number 
 const CURVA = 'power3.inOut'
 const CURVA_PASSAGEM = 'power2.out'
 
+/** Debounce do refresh do ScrollTrigger quando a altura da página muda. */
+const ESPERA_REFRESH_MS = 150
+
 function ladoPadrao(secao: string): Lado {
   return PARADAS.find((p) => p.secao === secao)?.lado ?? 'fora'
 }
@@ -63,6 +66,21 @@ export function useViajante(opcoes: Opcoes) {
   let gsapAtual: Gsap | null = null
   let gatilhos: { kill: () => void }[] = []
   let geracao = 0
+  let observador: ResizeObserver | null = null
+  let espera: ReturnType<typeof setTimeout> | undefined
+
+  /**
+   * O ScrollTrigger não percebe sozinho quando a página muda de altura (linha do No ar aberta,
+   * pergunta aberta): as posições ficariam velhas. Observa o body e recalcula, com debounce.
+   */
+  function observarAltura() {
+    if (typeof ResizeObserver === 'undefined') return
+    observador = new ResizeObserver(() => {
+      clearTimeout(espera)
+      espera = setTimeout(atualizar, ESPERA_REFRESH_MS)
+    })
+    observador.observe(document.body)
+  }
 
   function mover(lado: Lado) {
     if (!gsapAtual || !camada.value) return
@@ -104,6 +122,9 @@ export function useViajante(opcoes: Opcoes) {
   }
 
   function desfazer() {
+    observador?.disconnect()
+    observador = null
+    clearTimeout(espera)
     for (const g of gatilhos) g.kill()
     gatilhos = []
     if (gsapAtual && camada.value) {
@@ -147,6 +168,7 @@ export function useViajante(opcoes: Opcoes) {
       })
     })
     pronto.value = true
+    observarAltura()
   }
 
   watch(

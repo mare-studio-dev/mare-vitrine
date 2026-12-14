@@ -25,6 +25,7 @@ function gsapFalso() {
       return gatilho
     }),
     getAll: vi.fn(() => []),
+    refresh: vi.fn(),
   }
   return { gsap, ScrollTrigger, gatilhos, modulo: { gsap, ScrollTrigger } as unknown as Gsap }
 }
@@ -258,4 +259,92 @@ test('atualizar recalcula os triggers depois que o layout muda', async () => {
   await flushPromises()
   retorno.atualizar()
   expect(refresh).toHaveBeenCalledTimes(1)
+})
+
+/** ResizeObserver de mentira: guarda as instâncias para o teste disparar o callback. */
+function resizeObserverFalso() {
+  const instancias: { alvos: Element[]; disparar: () => void; disconnect: ReturnType<typeof vi.fn> }[] = []
+  class RO {
+    alvos: Element[] = []
+    disconnect = vi.fn()
+    cb: ResizeObserverCallback
+    constructor(cb: ResizeObserverCallback) {
+      this.cb = cb
+      instancias.push(this as never)
+    }
+    observe(el: Element) {
+      this.alvos.push(el)
+    }
+    unobserve() {}
+    disparar() {
+      this.cb([], this as never)
+    }
+  }
+  vi.stubGlobal('ResizeObserver', RO)
+  return instancias
+}
+
+test('altura da página mudando (linha aberta, details) chama ScrollTrigger.refresh com debounce de 150 ms', async () => {
+  vi.useFakeTimers()
+  try {
+    const instancias = resizeObserverFalso()
+    const falso = gsapFalso()
+    montar({ carregarGsap: async () => falso.modulo })
+    await flushPromises()
+    expect(instancias).toHaveLength(1)
+    expect(instancias[0].alvos).toEqual([document.body])
+    instancias[0].disparar()
+    vi.advanceTimersByTime(100)
+    instancias[0].disparar()
+    vi.advanceTimersByTime(100)
+    expect(falso.ScrollTrigger.refresh).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(60)
+    expect(falso.ScrollTrigger.refresh).toHaveBeenCalledTimes(1)
+  } finally {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  }
+})
+
+test('ao ficar inativo, desliga o ResizeObserver e o refresh pendente', async () => {
+  vi.useFakeTimers()
+  try {
+    const instancias = resizeObserverFalso()
+    const falso = gsapFalso()
+    const { ativo } = montar({ carregarGsap: async () => falso.modulo })
+    await flushPromises()
+    instancias[0].disparar()
+    ativo.value = false
+    await nextTick()
+    expect(instancias[0].disconnect).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(500)
+    expect(falso.ScrollTrigger.refresh).not.toHaveBeenCalled()
+  } finally {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  }
+})
+
+test('ao desmontar, desliga o ResizeObserver', async () => {
+  const instancias = resizeObserverFalso()
+  try {
+    const falso = gsapFalso()
+    const { app } = montar({ carregarGsap: async () => falso.modulo })
+    await flushPromises()
+    app.unmount()
+    expect(instancias[0].disconnect).toHaveBeenCalledTimes(1)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('inativo não cria ResizeObserver', async () => {
+  const instancias = resizeObserverFalso()
+  try {
+    montar({ ativo: ref(false), carregarGsap: vi.fn() })
+    await flushPromises()
+    expect(instancias).toHaveLength(0)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
