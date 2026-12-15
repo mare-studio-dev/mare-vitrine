@@ -1,7 +1,7 @@
 // GET /api/instagram: posts recentes do Instagram, com cache de borda de 300 s.
 // Falha também fica 60 s no cache de borda, para uma queda da Meta não virar uma chamada por visita.
 import { responderInstagram } from '../lib/instagramMeta'
-import { tokenAtual } from '../lib/tokenInstagram'
+import { credenciaisInstagram } from '../lib/tokenInstagram'
 import type { Env } from '../lib/tokenInstagram'
 
 const CACHE_FALHA = 'public, max-age=60'
@@ -23,7 +23,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
   if (guardada) return guardada.status === 200 ? guardada : semCacheNoNavegador(guardada)
 
   const resposta = await responderInstagram({
-    token: () => tokenAtual(env, Date.now(), fetch, waitUntil),
+    credenciais: async () => credenciaisInstagram(env),
     fetch,
   })
   if (resposta.status === 200) {
