@@ -53,6 +53,12 @@ header {
     color 0.3s;
 }
 
+/* Véu escuro no topo: garante contraste do texto branco sobre qualquer foto do herói
+   (e o leitor de acessibilidade passa a enxergar um fundo escuro). */
+header.sobre-escuro {
+  background: linear-gradient(to bottom, rgb(10 37 48 / 0.55), rgb(10 37 48 / 0));
+}
+
 /* Fundo quase opaco em vez de backdrop-filter: o desfoque sobre a página rolando
    pesa na GPU de celulares mais fracos. */
 header.solido {
