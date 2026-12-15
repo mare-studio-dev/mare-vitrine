@@ -10,7 +10,7 @@ function cacheFalso(acerto?: Response) {
   }
 }
 
-function contexto(env: unknown = { IG_TOKEN: 'segredo-123', IG_KV: { get: async () => null, put: async () => {} } }) {
+function contexto(env: unknown = { IG_TOKEN: 'segredo-123', IG_USER_ID: '17841400000000000' }) {
   const espera: Promise<unknown>[] = []
   return {
     espera,
@@ -19,11 +19,11 @@ function contexto(env: unknown = { IG_TOKEN: 'segredo-123', IG_KV: { get: async 
 }
 
 const meta = (url: string) =>
-  url.includes('/me/media')
+  url.startsWith('https://graph.facebook.com/17841400000000000/media?')
     ? { data: [{ id: '1', media_type: 'IMAGE', media_url: 'https://scontent.cdninstagram.com/a.jpg', permalink: 'https://www.instagram.com/p/A/', timestamp: '2026-12-10T10:00:00+0000' }] }
-    : url.includes('refresh_access_token')
-      ? { access_token: 'novo', expires_in: 5184000 }
-      : { username: 'marestudio.dev', media_count: 1 }
+    : url.startsWith('https://graph.facebook.com/17841400000000000?')
+      ? { username: 'marestudio.dev', media_count: 1 }
+      : {}
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -104,7 +104,7 @@ describe('/api/instagram', () => {
     expect(await (await onRequestGet(ctx)).text()).not.toContain('segredo-123')
   })
 
-  it('sem IG_TOKEN e sem IG_KV (projeto ainda sem configurar): 503 sem chamar a Meta', async () => {
+  it('sem IG_TOKEN ou IG_USER_ID (projeto ainda sem configurar): 503 sem chamar a Meta', async () => {
     vi.stubGlobal('caches', { default: cacheFalso() })
     const f = vi.fn()
     vi.stubGlobal('fetch', f)

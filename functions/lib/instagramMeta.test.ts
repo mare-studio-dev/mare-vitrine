@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { hostPermitido, montarResposta, precisaRenovar, responderInstagram } from './instagramMeta'
+import { hostPermitido, montarResposta, responderInstagram } from './instagramMeta'
 import type { MidiaMeta, PerfilMeta } from './instagramMeta'
 import type { RespostaInstagram } from '../../src/lib/instagram'
 
@@ -97,9 +97,9 @@ describe('montarResposta', () => {
     const r = montarResposta(semFoto, midias, proxy)
     expect('foto' in r.perfil).toBe(false)
     const resposta = await responderInstagram({
-      token: async () => 't',
+      credenciais: async () => ({ token: 't', usuarioId: '1' }),
       fetch: (async (url: string) =>
-        new Response(JSON.stringify(String(url).includes('/me/media') ? { data: midias } : semFoto), {
+        new Response(JSON.stringify(String(url).includes('/media?') ? { data: midias } : semFoto), {
           status: 200,
         })) as unknown as typeof fetch,
     })
@@ -113,15 +113,6 @@ describe('montarResposta', () => {
     const r = montarResposta(perfil, [{ ...midias[0], id: 'x', media_type: 'STORY' }, midias[0]], proxy)
     expect(r.posts.map((p) => p.id)).toEqual(['1'])
   })
-})
-
-describe('precisaRenovar', () => {
-  const agora = Date.UTC(2026, 11, 13)
-  const dia = 86_400_000
-  it('null renova', () => expect(precisaRenovar(null, agora)).toBe(true))
-  it('faltando 9 dias renova', () => expect(precisaRenovar(agora + 9 * dia, agora)).toBe(true))
-  it('faltando 11 dias não renova', () => expect(precisaRenovar(agora + 11 * dia, agora)).toBe(false))
-  it('já vencido renova', () => expect(precisaRenovar(agora - dia, agora)).toBe(true))
 })
 
 describe('hostPermitido', () => {
@@ -148,19 +139,21 @@ describe('hostPermitido', () => {
 })
 
 describe('responderInstagram', () => {
-  const token = 'IGAA-segredo-123'
+  const token = 'EAAG-segredo-123'
+  const conta = '17841400000000000'
+  const cred = async () => ({ token, usuarioId: conta })
   const json = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo), { status })
 
   it('sucesso: 200, JSON e cache de 300 s, chamando a Meta com o token', async () => {
     const fetchFalso = vi.fn(async (url: string | URL | Request) => {
       const u = String(url)
-      if (u.startsWith('https://graph.instagram.com/me/media')) return json({ data: midias })
-      if (u.startsWith('https://graph.instagram.com/me?')) {
+      if (u.startsWith(`https://graph.facebook.com/${conta}/media?`)) return json({ data: midias })
+      if (u.startsWith(`https://graph.facebook.com/${conta}?`)) {
         return json({ username: perfil.username, profile_picture_url: perfil.profile_picture_url, media_count: 7 })
       }
       return json({}, 404)
     })
-    const r = await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+    const r = await responderInstagram({ credenciais: cred, fetch: fetchFalso as unknown as typeof fetch })
     expect(r.status).toBe(200)
     expect(r.headers.get('Content-Type')).toContain('application/json')
     expect(r.headers.get('Cache-Control')).toBe('public, max-age=300')
@@ -178,7 +171,7 @@ describe('responderInstagram', () => {
 
   it('Meta 500: 503 sem token nem mensagem da Meta', async () => {
     const fetchFalso = async () => json({ error: { message: 'Token ' + token + ' expirou' } }, 500)
-    const r = await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+    const r = await responderInstagram({ credenciais: cred, fetch: fetchFalso as unknown as typeof fetch })
     expect(r.status).toBe(503)
     expect(r.headers.get('Cache-Control')).toBe('no-store')
     const corpo = await r.text()
@@ -190,11 +183,11 @@ describe('responderInstagram', () => {
     const falha = async () => {
       throw new Error('rede ' + token)
     }
-    const r1 = await responderInstagram({ token: async () => token, fetch: falha as unknown as typeof fetch })
+    const r1 = await responderInstagram({ credenciais: cred, fetch: falha as unknown as typeof fetch })
     expect(r1.status).toBe(503)
     expect(await r1.text()).not.toContain(token)
     const r2 = await responderInstagram({
-      token: async () => {
+      credenciais: async () => {
         throw new Error('sem token')
       },
       fetch: falha as unknown as typeof fetch,
@@ -204,14 +197,24 @@ describe('responderInstagram', () => {
 
   it('resposta estranha da Meta (sem posts utilizáveis): 503', async () => {
     const fetchFalso = async (url: string | URL | Request) =>
-      String(url).includes('/me/media') ? json({ data: [] }) : json({ username: 'x', profile_picture_url: perfil.profile_picture_url, media_count: 0 })
-    const r = await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+      String(url).includes('/media?') ? json({ data: [] }) : json({ username: 'x', profile_picture_url: perfil.profile_picture_url, media_count: 0 })
+    const r = await responderInstagram({ credenciais: cred, fetch: fetchFalso as unknown as typeof fetch })
     expect(r.status).toBe(503)
+  })
+
+  it('IG_USER_ID que não é só dígitos: 503 sem chamar a Meta', async () => {
+    const fetchFalso = vi.fn()
+    const r = await responderInstagram({
+      credenciais: async () => ({ token, usuarioId: '../me' }),
+      fetch: fetchFalso as unknown as typeof fetch,
+    })
+    expect(r.status).toBe(503)
+    expect(fetchFalso).not.toHaveBeenCalled()
   })
 
   it('sem token: 503 na hora, sem chamar a Meta', async () => {
     const fetchFalso = vi.fn()
-    const r = await responderInstagram({ token: async () => null, fetch: fetchFalso as unknown as typeof fetch })
+    const r = await responderInstagram({ credenciais: async () => null, fetch: fetchFalso as unknown as typeof fetch })
     expect(r.status).toBe(503)
     expect(fetchFalso).not.toHaveBeenCalled()
   })
@@ -228,19 +231,19 @@ describe('responderInstagram', () => {
     it('Meta respondendo erro registra o status', async () => {
       const l = logs()
       const fetchFalso = async () => json({ error: { message: 'Token ' + token + ' expirou' } }, 500)
-      await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+      await responderInstagram({ credenciais: cred, fetch: fetchFalso as unknown as typeof fetch })
       expect(l.texto()).toMatch(/^instagram: .*500/)
       expect(l.texto()).not.toContain(token)
-      expect(l.texto()).not.toContain('graph.instagram.com')
+      expect(l.texto()).not.toContain('graph.facebook.com')
       l.fim()
     })
 
     it('erro de rede com o token na mensagem registra sem o token', async () => {
       const l = logs()
       const falha = async () => {
-        throw new Error('falhou https://graph.instagram.com/me?access_token=' + token)
+        throw new Error('falhou https://graph.facebook.com/' + conta + '?access_token=' + token)
       }
-      await responderInstagram({ token: async () => token, fetch: falha as unknown as typeof fetch })
+      await responderInstagram({ credenciais: cred, fetch: falha as unknown as typeof fetch })
       expect(l.texto()).toMatch(/^instagram: /)
       expect(l.texto()).not.toContain(token)
       expect(l.texto()).not.toContain('access_token')
@@ -250,8 +253,8 @@ describe('responderInstagram', () => {
     it('resposta que não passa na validação registra o motivo', async () => {
       const l = logs()
       const fetchFalso = async (url: string | URL | Request) =>
-        String(url).includes('/me/media') ? json({ data: [] }) : json({ username: 'x', media_count: 0 })
-      await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+        String(url).includes('/media?') ? json({ data: [] }) : json({ username: 'x', media_count: 0 })
+      await responderInstagram({ credenciais: cred, fetch: fetchFalso as unknown as typeof fetch })
       expect(l.texto()).toMatch(/^instagram: .*valida/)
       expect(l.texto()).not.toContain(token)
       l.fim()
@@ -260,8 +263,8 @@ describe('responderInstagram', () => {
     it('sucesso não registra nada', async () => {
       const l = logs()
       const fetchFalso = async (url: string | URL | Request) =>
-        String(url).includes('/me/media') ? json({ data: midias }) : json({ username: 'x', media_count: 3 })
-      const r = await responderInstagram({ token: async () => token, fetch: fetchFalso as unknown as typeof fetch })
+        String(url).includes('/media?') ? json({ data: midias }) : json({ username: 'x', media_count: 3 })
+      const r = await responderInstagram({ credenciais: cred, fetch: fetchFalso as unknown as typeof fetch })
       expect(r.status).toBe(200)
       expect(l.texto()).toBe('')
       l.fim()
