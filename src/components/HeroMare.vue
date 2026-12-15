@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMare } from '../composables/useMare'
 import { escalaCelular, modoHero } from '../lib/mare'
 import { rotaDoDestino } from '../lib/navegacao'
-import { mascaraHorizonte, videoPermitido } from '../lib/videoFundo'
+import { videoPermitido } from '../lib/videoFundo'
 import type { Imagem, LinkNavegacao, ModeloExemplo, Segmento, VideoFundo } from '../tipos'
 import BotaoWhatsApp from './BotaoWhatsApp.vue'
 import CelularModelo from './CelularModelo.vue'
@@ -27,6 +27,8 @@ const props = defineProps<{
   linkWhatsApp: string
   rotuloExemplo: string
   reduzirMovimento: boolean
+  /** O celular viajante tomou o lugar deste: o aparelho fica invisível, mas mantém o espaço. */
+  celularOculto?: boolean
 }>()
 
 const emit = defineEmits<{ escolher: [slug: string]; ocupado: [boolean] }>()
@@ -140,10 +142,7 @@ function medir() {
   aplicar(pAtual)
 }
 
-useResizeObserver(fixo, () => {
-  medir()
-  mascararVideo()
-})
+useResizeObserver(fixo, medir)
 useResizeObserver(seletorEl, medir)
 
 // Baixa as fotos dos outros modelos depois da carga, para a troca no celular não piscar.
@@ -190,25 +189,19 @@ useIntersectionObserver(raiz, ([entrada]) => {
   else v.pause()
 })
 
-/** Só a água se mexe: acima do horizonte aparece a foto em alta (o vídeo é 720p). */
-function mascararVideo() {
-  const v = video.value
-  const h = props.hero.video?.horizonte
-  if (!v || h === undefined) return
-  const m = mascaraHorizonte(h, { largura: v.clientWidth, altura: v.clientHeight })
-  v.style.maskImage = m
-  v.style.webkitMaskImage = m
-}
-
 function aoMontarVideo(el: unknown) {
   video.value = el as HTMLVideoElement | null
   if (video.value) {
-    mascararVideo()
     aplicar(pAtual)
   }
 }
 
-defineExpose({ aplicar })
+/** Caixa do celular na tela, para o celular viajante nascer exatamente ali. */
+function retanguloCelular(): DOMRect {
+  return (celular.value ?? document.body).getBoundingClientRect()
+}
+
+defineExpose({ aplicar, retanguloCelular })
 </script>
 
 <template>
@@ -223,6 +216,7 @@ defineExpose({ aplicar })
           :height="hero.foto.altura"
           fetchpriority="high"
           decoding="async"
+          :class="{ escondida: videoTocando }"
         />
         <video
           v-if="mostrarVideo && hero.video"
@@ -238,6 +232,7 @@ defineExpose({ aplicar })
           aria-hidden="true"
           tabindex="-1"
           @playing="videoTocando = true"
+          @pause="videoTocando = false"
         >
           <source :src="hero.video.webm" type="video/webm" />
           <source :src="hero.video.mp4" type="video/mp4" />
@@ -274,7 +269,7 @@ defineExpose({ aplicar })
       </div>
 
       <div class="subida">
-        <div ref="celular" class="celular">
+        <div ref="celular" class="celular" :class="{ oculto: celularOculto }">
           <CelularModelo
             :modelo="modelo"
             :rotulo-exemplo="rotuloExemplo"
@@ -337,10 +332,15 @@ defineExpose({ aplicar })
   will-change: transform;
 }
 
-/* O vídeo aparece por cima da foto só quando já está tocando (sem quadro preto). */
+/* O vídeo só aparece quando já está tocando (sem quadro preto). Nesse instante a foto sai de
+   cena (visibility, não opacity): duas camadas de tela cheia empilhadas custavam GPU na rolagem.
+   O primeiro quadro do vídeo é a própria foto, então a troca é seca e não pisca. */
 .foto video {
   opacity: 0;
-  transition: opacity 0.8s ease;
+}
+
+.foto img.escondida {
+  visibility: hidden;
 }
 
 .foto video.tocando {
@@ -466,6 +466,10 @@ defineExpose({ aplicar })
   will-change: transform;
   pointer-events: auto;
   margin-bottom: max(3svh, 18px);
+}
+
+.celular.oculto {
+  visibility: hidden;
 }
 
 .seletor {

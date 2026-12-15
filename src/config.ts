@@ -47,9 +47,9 @@ export const config: VitrineConfig = {
     foto: { src: '/fotos/mar.webp', alt: 'Mar ao entardecer', largura: 2000, altura: 1125 },
     // Loop de 5 s gerado no Kling AI a partir da própria foto (marca do Kling mantida), água ampliada
     // para 1080p com Real-ESRGAN x2; entra depois da carga.
-    video: { webm: '/videos/ondas.webm', mp4: '/videos/ondas.mp4', horizonte: 0.544 },
+    video: { webm: '/videos/ondas.webm', mp4: '/videos/ondas.mp4' },
     botaoWhatsApp: 'Chamar no WhatsApp',
-    botaoModelos: { texto: 'Ver modelos', destino: '#modelos' },
+    botaoModelos: { texto: 'Ver modelos', destino: '#no-ar' },
   },
 
   seletor: {
@@ -264,7 +264,7 @@ export const config: VitrineConfig = {
   provas: {
     texto:
       'Somos dois desenvolvedores de Joinville. Ficamos em 2º lugar no Hackathon IFC 2026, programamos juntos na Fábrica de Software do IFC e já temos ',
-    link: { texto: 'sistemas no ar', destino: '#quem' },
+    link: { texto: 'sistemas no ar', destino: '#no-ar' },
     final: '.',
   },
 
@@ -280,6 +280,8 @@ export const config: VitrineConfig = {
 
   planos: {
     titulo: 'O que a gente faz, e quanto custa.',
+    rotuloCanal: 'Canal', // TEXTO NOVO: revisar com o Arthur
+    mensagemWhatsApp: 'Oi! Vi o site de vocês e quero saber mais sobre o plano {plano}.', // TEXTO NOVO: revisar com o Arthur
     itens: [
       {
         nome: 'Landing page',
@@ -385,9 +387,20 @@ export const config: VitrineConfig = {
     titulo: 'Coisas que a gente já colocou no ar.',
   },
 
+  // TEXTO NOVO: revisar com o Arthur
+  noAr: {
+    titulo: 'No ar',
+    subtitulo: 'Clientes, projetos e modelos que a gente já fez.',
+    rotulos: { cliente: 'Cliente', projeto: 'Projeto', modelo: 'Modelo' },
+    abrir: 'Ver detalhes',
+    verModelo: 'Ver o modelo completo',
+  },
+
   casos: [
     {
       nome: 'Ramon Autopeças',
+      tipo: 'cliente',
+      segmento: 'Autopeças', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Vitrine digital de uma loja de autopeças, com o catálogo sincronizado com a loja oficial no Mercado Livre.',
       itens: [
@@ -416,6 +429,8 @@ export const config: VitrineConfig = {
     },
     {
       nome: 'Panificadora Pires',
+      tipo: 'projeto',
+      segmento: 'Padaria', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Pedido antecipado para a padaria. O cliente escolhe o lanche pelo celular, paga e só retira no balcão mostrando um QR Code.',
       itens: [
@@ -446,6 +461,8 @@ export const config: VitrineConfig = {
   projetos: [
     {
       nome: 'Fluxo',
+      tipo: 'projeto',
+      segmento: 'Gestão de projetos', // TEXTO NOVO: revisar com o Arthur
       descricao:
         'Gestão de projetos com Kanban, chat, reuniões e arquivos, feita em 24 horas e apresentada na SoftExpert.',
       contexto: '2º lugar no Hackathon IFC 2026.',
@@ -458,6 +475,8 @@ export const config: VitrineConfig = {
     },
     {
       nome: 'HackIFC',
+      tipo: 'projeto',
+      segmento: 'Hackathons', // TEXTO NOVO: revisar com o Arthur
       descricao: 'Plataforma de hackathons do IFC, da inscrição das equipes à avaliação dos projetos.',
       imagem: {
         src: '/fotos/hackifc-desktop.webp',
@@ -503,10 +522,51 @@ export const config: VitrineConfig = {
   },
 
   chamadaFinal: {
+    grande: 'Chama no WhatsApp.', // TEXTO NOVO: revisar com o Arthur
     titulo: 'Vamos colocar sua empresa na internet?',
     texto: 'Manda um oi no WhatsApp. A gente responde rápido e sem compromisso.',
     botao: 'Chamar no WhatsApp',
-    foto: { src: '/fotos/mar2.webp', alt: 'Ondas do mar vistas de cima' },
+  },
+
+  // Posts em tempo real pela Cloudflare Pages Function (functions/api/instagram.ts).
+  instagram: {
+    endpoint: '/api/instagram',
+    usuario: 'marestudio.dev',
+    titulo: 'Acompanhe o estúdio no Instagram.', // TEXTO NOVO: revisar com o Arthur
+    texto: 'Bastidores, modelos novos e sites saindo do forno.', // TEXTO NOVO: revisar com o Arthur
+    botao: 'Seguir @marestudio.dev', // TEXTO NOVO: revisar com o Arthur
+    url: 'https://www.instagram.com/marestudio.dev/',
+    rotuloReel: 'Reel', // TEXTO NOVO: revisar com o Arthur
+    rotuloPost: 'Abrir no Instagram', // TEXTO NOVO: revisar com o Arthur
+    rotuloContagemUm: 'post', // TEXTO NOVO: revisar com o Arthur
+    rotuloContagemVarios: 'posts', // TEXTO NOVO: revisar com o Arthur
+  },
+
+  // Telas do celular viajante no desktop.
+  viajante: {
+    conversa: {
+      nome: 'Maré Studio', // TEXTO NOVO: revisar com o Arthur
+      // TEXTO NOVO: revisar com o Arthur
+      passos: [
+        [
+          { de: 'cliente', texto: 'Oi! Vi o site de vocês. Queria uma página para a minha confeitaria.' },
+          { de: 'nos', texto: 'Oi! Me conta como funciona e manda o Instagram de vocês.' },
+        ],
+        [{ de: 'nos', texto: 'Mandei a proposta: escopo, prazo e preço. Começamos com 50%.' }],
+        [{ de: 'nos', texto: 'Primeira versão no ar! Abre no celular e me diz o que ajustar.' }],
+        [{ de: 'nos', texto: 'Site publicado no seu domínio .com.br.' }],
+      ],
+      previa: { de: 'cliente', texto: 'Oi! Quero uma prévia.' },
+    },
+    sobre: { titulo: 'Sobre' }, // TEXTO NOVO: revisar com o Arthur
+    // TEXTO NOVO: revisar com o Arthur
+    agenda: {
+      titulo: 'Horários de hoje',
+      horarios: ['09:00', '10:30', '13:00', '14:30', '16:00'],
+      ocupados: [1, 3],
+      rotuloLivre: 'Livre',
+      rotuloOcupado: 'Ocupado',
+    },
   },
 
   rodape: {

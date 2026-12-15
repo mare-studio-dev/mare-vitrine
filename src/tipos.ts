@@ -15,11 +15,6 @@ export interface VideoFundo {
   webm: string
   /** MP4 (H.264), para navegadores sem WebM. */
   mp4: string
-  /**
-   * Altura do horizonte na foto (0 = topo, 1 = base). Acima dele fica a foto, nítida em alta;
-   * o vídeo (720p) só aparece da linha do mar para baixo.
-   */
-  horizonte?: number
 }
 
 export interface Link {
@@ -29,7 +24,7 @@ export interface Link {
 
 export interface LinkNavegacao {
   texto: string
-  /** Âncora (#modelos) ou rota (/modelos). */
+  /** Âncora (#no-ar) ou rota (/modelos). */
   destino: string
 }
 
@@ -68,6 +63,12 @@ export interface Segmento {
   previaVideo?: string
 }
 
+/** Balão da conversa de WhatsApp: "cliente" é quem escreve para o estúdio, "nos" é o estúdio. */
+export interface MensagemConversa {
+  de: 'cliente' | 'nos'
+  texto: string
+}
+
 export interface Plano {
   nome: string
   descricao: string
@@ -92,8 +93,14 @@ export interface Pessoa {
   portfolio: Link
 }
 
+/** Trabalho feito para um cliente de verdade, ou projeto nosso (curso, hackathon). */
+export type TipoTrabalhoReal = 'cliente' | 'projeto'
+
 export interface Caso {
   nome: string
+  tipo: TipoTrabalhoReal
+  /** Ramo do negócio, mostrado na linha da seção No ar. */
+  segmento: string
   descricao: string
   itens: string[]
   /** Texto antes do link, ou a legenda inteira quando não há link. */
@@ -109,9 +116,29 @@ export interface Caso {
 
 export interface Projeto {
   nome: string
+  tipo: TipoTrabalhoReal
+  /** Ramo do negócio, mostrado na linha da seção No ar. */
+  segmento: string
   descricao: string
   contexto?: string
   imagem: Imagem
+}
+
+export type TipoTrabalho = 'cliente' | 'projeto' | 'modelo'
+
+/** Uma linha da seção No ar: cliente, projeto ou modelo. */
+export interface Trabalho {
+  slug: string
+  nome: string
+  tipo: TipoTrabalho
+  segmento: string
+  miniatura: Imagem
+  /** O que o celular mostra ao passar o mouse. */
+  tela: { tipo: 'imagem'; imagem: Imagem; fundo?: string } | { tipo: 'modelo'; slug: string }
+  /** Cliente e projetos com detalhe (Ramon, Pires). */
+  caso?: Caso
+  /** Fluxo e HackIFC. */
+  projeto?: Projeto
 }
 
 export interface Pergunta {
@@ -190,6 +217,10 @@ export interface VitrineConfig {
   }
   planos: {
     titulo: string
+    /** Rótulo pequeno acima do nome de cada plano na seção Canais. */
+    rotuloCanal: string
+    /** Mensagem do WhatsApp de cada plano; {plano} vira o nome do plano em minúsculas. */
+    mensagemWhatsApp: string
     itens: Plano[]
     extras: string
   }
@@ -215,6 +246,13 @@ export interface VitrineConfig {
   projetosSecao: {
     titulo: string
   }
+  noAr: {
+    titulo: string
+    subtitulo: string
+    rotulos: Record<TipoTrabalho, string>
+    abrir: string
+    verModelo: string
+  }
   casos: Caso[]
   projetos: Projeto[]
   perguntas: {
@@ -222,10 +260,45 @@ export interface VitrineConfig {
     itens: Pergunta[]
   }
   chamadaFinal: {
+    grande: string
     titulo: string
     texto: string
     botao: string
-    foto: Imagem
+  }
+  /** Seção do Instagram. */
+  instagram: {
+    /** Endereço que devolve a RespostaInstagram. */
+    endpoint: string
+    usuario: string
+    titulo: string
+    texto: string
+    botao: string
+    url: string
+    rotuloReel: string
+    rotuloPost: string
+    /** Contagem do perfil, no singular ("1 post") e no plural ("4 posts"). */
+    rotuloContagemUm: string
+    rotuloContagemVarios: string
+  }
+  /** Textos das telas do celular viajante (desktop). */
+  viajante: {
+    conversa: {
+      /** Nome no cabeçalho da conversa. */
+      nome: string
+      /** Mensagens de cada passo (0 a 3); o passo N mostra os passos 0 a N. */
+      passos: MensagemConversa[][]
+      /** Mensagem da parada final (passo -1). */
+      previa: MensagemConversa
+    }
+    sobre: { titulo: string }
+    agenda: {
+      titulo: string
+      horarios: string[]
+      /** Posições (em horarios) dos horários ocupados. */
+      ocupados: number[]
+      rotuloLivre: string
+      rotuloOcupado: string
+    }
   }
   rodape: {
     textoWhatsApp: string

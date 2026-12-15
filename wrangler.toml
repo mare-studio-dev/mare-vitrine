@@ -1,0 +1,8 @@
+name = "mare-studio"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# Guarda o token renovado do Instagram (chave "ig:token").
+[[kv_namespaces]]
+binding = "IG_KV"
+id = "341b28baf2b24be4a98735850497b966"
