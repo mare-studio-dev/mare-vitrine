@@ -1,3 +1,7 @@
 name = "mare-studio"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
+
+# Conta @marestudio.dev na Graph API (não é segredo). O token fica no segredo IG_TOKEN.
+[vars]
+IG_USER_ID = "17841414633318301"
