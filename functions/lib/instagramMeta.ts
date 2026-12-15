@@ -1,13 +1,13 @@
-// Lógica pura da Cloudflare Pages Function do Instagram (API do Instagram com Instagram Login).
+// Lógica pura da Cloudflare Pages Function do Instagram (API do Instagram com login unificado:
+// token de usuário do sistema do portfólio, que não vence, e graph.facebook.com).
 // Sem acesso a KV nem a variáveis de ambiente: tudo entra por parâmetro, para testar sem rede.
 import { validarResposta } from '../../src/lib/instagram'
 import type { PostInstagram, RespostaInstagram } from '../../src/lib/instagram'
 
-const BASE_META = 'https://graph.instagram.com'
+const BASE_META = 'https://graph.facebook.com'
 const CAMPOS_PERFIL = 'username,profile_picture_url,media_count'
 const CAMPOS_MIDIA =
   'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}'
-const DEZ_DIAS_MS = 10 * 86_400_000
 
 export interface PerfilMeta {
   username: string
@@ -75,11 +75,6 @@ export function montarResposta(
   }
 }
 
-/** Renova quando não há data de vencimento conhecida ou faltam menos de 10 dias. */
-export function precisaRenovar(expiraEm: number | null, agora: number): boolean {
-  return expiraEm === null || expiraEm - agora < DEZ_DIAS_MS
-}
-
 /** Só https e subdomínios do CDN da Meta (nunca o domínio puro nem hosts que apenas contêm o nome). */
 export function hostPermitido(url: string): boolean {
   let u: URL
@@ -120,19 +115,30 @@ async function buscar<T>(fetchFn: typeof fetch, caminho: string, campos: string,
  * Consulta a Meta e devolve o JSON do site. Qualquer falha (token, rede, erro da Meta ou resposta
  * estranha) vira 503 genérico: o corpo nunca carrega o token nem a mensagem da Meta.
  */
+export interface CredenciaisInstagram {
+  token: string
+  /** Identificação (só dígitos) da conta profissional do Instagram na Graph API. */
+  usuarioId: string
+}
+
 export async function responderInstagram(deps: {
-  token: () => Promise<string | null>
+  credenciais: () => Promise<CredenciaisInstagram | null>
   fetch: typeof fetch
 }): Promise<Response> {
   try {
-    const token = await deps.token()
-    if (!token) {
-      registrarErro('sem token configurado (IG_TOKEN e KV vazios)')
+    const cred = await deps.credenciais()
+    if (!cred) {
+      registrarErro('sem credenciais configuradas (IG_TOKEN ou IG_USER_ID)')
       return indisponivel()
     }
+    if (!/^\d+$/.test(cred.usuarioId)) {
+      registrarErro('IG_USER_ID inválido (precisa ser só dígitos)')
+      return indisponivel()
+    }
+    const { token, usuarioId } = cred
     const [perfil, midias] = await Promise.all([
-      buscar<PerfilMeta>(deps.fetch, '/me', CAMPOS_PERFIL, token),
-      buscar<{ data?: MidiaMeta[] }>(deps.fetch, '/me/media', CAMPOS_MIDIA, token, '&limit=12'),
+      buscar<PerfilMeta>(deps.fetch, `/${usuarioId}`, CAMPOS_PERFIL, token),
+      buscar<{ data?: MidiaMeta[] }>(deps.fetch, `/${usuarioId}/media`, CAMPOS_MIDIA, token, '&limit=12'),
     ])
     const valida = validarResposta(montarResposta(perfil, midias.data ?? [], urlDeMidia))
     if (!valida) {
