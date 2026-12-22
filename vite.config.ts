@@ -9,9 +9,9 @@ import { htmlComMeta, metaDaRota, robotsTxt, sitemapXml } from './src/lib/seo.ts
  * A prévia de link do WhatsApp não executa JavaScript: ela lê só o HTML.
  * Este plugin preenche as metas da home no index.html e, no build, gera
  * modelos/index.html e modelos/<slug>/index.html com o título e a descrição de cada página,
- * além de sitemap.xml e robots.txt.
- * O Cloudflare Pages entrega esses arquivos antes do fallback de SPA (sem a barra final,
- * redireciona com 308 para a versão com barra).
+ * além de 404.html, sitemap.xml e robots.txt.
+ * O Cloudflare Pages entrega esses arquivos direto (sem a barra final,
+ * redireciona com 308 para a versão com barra). Não há fallback de SPA: o resto cai no 404.html.
  */
 function seoPorRota(): Plugin {
   return {
@@ -52,6 +52,12 @@ function seoPorRota(): Plugin {
       for (const { arquivo, meta, view } of paginas) {
         this.emitFile({ type: 'asset', fileName: arquivo, source: comPreCarga(htmlComMeta(html, meta), view) })
       }
+      // Com um 404.html, o Pages deixa de devolver a home em endereço inexistente e responde 404.
+      this.emitFile({
+        type: 'asset',
+        fileName: '404.html',
+        source: comPreCarga(htmlComMeta(html, metaDaRota('nao-encontrada')), 'NaoEncontradaView'),
+      })
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml() })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt() })
       },

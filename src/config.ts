@@ -29,9 +29,31 @@ export const config: VitrineConfig = {
       descricao:
         'Modelos de site para confeitarias, padarias, pousadas, clínicas de estética, salões e barbearias de Joinville e região.',
     },
-    titulo: 'Maré Studio: sites para empresas de Joinville e região',
+    titulo: 'Criação de sites em Joinville | Maré Studio',
     descricao:
-      'Landing pages, sites e sistemas para empresas de Joinville e região. No ar em dias, com um painel para você mesmo atualizar.',
+      'Criação de sites, landing pages e sistemas para empresas de Joinville e região. No ar em dias, com um painel para você mesmo atualizar.',
+    // Dados estruturados: o estúdio atende a região e não tem endereço aberto ao público.
+    cidadesAtendidas: [
+      'Joinville',
+      'Jaraguá do Sul',
+      'São Francisco do Sul',
+      'Araquari',
+      'Barra Velha',
+      'Itapoá',
+      'Guaramirim',
+      'São Bento do Sul',
+    ],
+  },
+
+  paginaNaoEncontrada: {
+    meta: {
+      titulo: 'Página não encontrada | Maré Studio',
+      descricao: 'Este endereço não existe no site do Maré Studio.',
+    },
+    titulo: 'Essa página não existe.',
+    texto: 'O link pode estar errado ou a página mudou de lugar.',
+    inicio: 'Voltar para o início',
+    modelos: 'Ver modelos de site',
   },
 
   navegacao: [

@@ -166,6 +166,14 @@ export interface VitrineConfig {
     /** Sufixo dos títulos das páginas internas. */
     sufixo: string
     modelos: { titulo: string; descricao: string }
+    cidadesAtendidas: string[]
+  }
+  paginaNaoEncontrada: {
+    meta: { titulo: string; descricao: string }
+    titulo: string
+    texto: string
+    inicio: string
+    modelos: string
   }
   navegacao: LinkNavegacao[]
   hero: {
