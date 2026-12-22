@@ -6,7 +6,28 @@ import { config } from '../config.ts'
 export interface MetaPagina {
   titulo: string
   descricao: string
-  url: string
+  /** Ausente na página 404, que não tem endereço próprio. */
+  url?: string
+  /** Fica fora do índice do Google. */
+  naoIndexar?: boolean
+  /** JSON-LD (só na home). */
+  dados?: object
+}
+
+/** Negócio local que atende a região, sem endereço. */
+export function dadosEstruturados() {
+  const { seo, marca, whatsapp, instagram } = config
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: marca.nome,
+    description: seo.descricao,
+    url: `${seo.url}/`,
+    image: seo.url + seo.imagem.src,
+    telephone: `+${whatsapp.numero}`,
+    areaServed: seo.cidadesAtendidas.map((name) => ({ '@type': 'City', name })),
+    sameAs: [instagram.url],
+  }
 }
 
 export function metaDaRota(nome: string | undefined, slug?: string): MetaPagina {
@@ -25,7 +46,10 @@ export function metaDaRota(nome: string | undefined, slug?: string): MetaPagina 
   if (nome === 'modelos' || nome === 'segmento') {
     return { ...seo.modelos, url: `${seo.url}/modelos/` }
   }
-  return { titulo: seo.titulo, descricao: seo.descricao, url: `${seo.url}/` }
+  if (nome === 'nao-encontrada') {
+    return { ...config.paginaNaoEncontrada.meta, naoIndexar: true }
+  }
+  return { titulo: seo.titulo, descricao: seo.descricao, url: `${seo.url}/`, dados: dadosEstruturados() }
 }
 
 const escapar = (texto: string) =>
@@ -39,19 +63,26 @@ export function tagsMeta(meta: MetaPagina): string {
   return [
     `<title>${t}</title>`,
     `<meta name="description" content="${d}">`,
-    `<link rel="canonical" href="${meta.url}">`,
+    meta.naoIndexar ? '<meta name="robots" content="noindex">' : '',
+    meta.url ? `<link rel="canonical" href="${meta.url}">` : '',
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${escapar(marca.nome)}">`,
     `<meta property="og:locale" content="pt_BR">`,
     `<meta property="og:title" content="${t}">`,
     `<meta property="og:description" content="${d}">`,
-    `<meta property="og:url" content="${meta.url}">`,
+    meta.url ? `<meta property="og:url" content="${meta.url}">` : '',
     `<meta property="og:image" content="${imagem}">`,
     `<meta property="og:image:width" content="${seo.imagem.largura}">`,
     `<meta property="og:image:height" content="${seo.imagem.altura}">`,
     `<meta property="og:image:alt" content="${escapar(seo.imagem.alt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-  ].join('\n    ')
+    // O "<" vira \u003c para o conteúdo não conseguir fechar a tag script.
+    meta.dados
+      ? `<script type="application/ld+json">${JSON.stringify(meta.dados).replace(/</g, '\\u003c')}</script>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n    ')
 }
 
 const BLOCO = /<!-- seo:inicio -->[\s\S]*?<!-- seo:fim -->/
@@ -68,7 +99,7 @@ function enderecosDoSite(): string[] {
     metaDaRota('modelos'),
     ...config.segmentos.map((s) => metaDaRota('segmento', s.slug)),
   ]
-  return paginas.map((m) => m.url)
+  return paginas.map((m) => m.url!)
 }
 
 /** sitemap.xml gerado no build a partir do config. */

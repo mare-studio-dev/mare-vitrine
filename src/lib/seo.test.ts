@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { config } from '../config'
-import { htmlComMeta, metaDaRota, robotsTxt, sitemapXml, tagsMeta } from './seo'
+import { dadosEstruturados, htmlComMeta, metaDaRota, robotsTxt, sitemapXml, tagsMeta } from './seo'
 
 describe('metaDaRota', () => {
   test('home usa o SEO padrão', () => {
@@ -66,5 +66,39 @@ describe('robots.txt e sitemap.xml', () => {
 
   test('robots libera tudo e aponta o sitemap', () => {
     expect(robotsTxt()).toBe('User-agent: *\nAllow: /\n\nSitemap: https://mare-studio.pages.dev/sitemap.xml\n')
+  })
+})
+
+describe('SEO local', () => {
+  test('o título da home diz o que o estúdio faz e onde', () => {
+    expect(metaDaRota('home').titulo).toBe('Criação de sites em Joinville | Maré Studio')
+  })
+
+  test('só a home leva os dados estruturados do negócio', () => {
+    expect(tagsMeta(metaDaRota('home'))).toContain('<script type="application/ld+json">')
+    for (const meta of [metaDaRota('modelos'), metaDaRota('segmento', 'pousada'), metaDaRota('nao-encontrada')]) {
+      expect(tagsMeta(meta)).not.toContain('ld+json')
+    }
+  })
+
+  test('negócio que atende a região, sem endereço', () => {
+    const dados = dadosEstruturados()
+    expect(dados['@type']).toBe('ProfessionalService')
+    expect(dados.name).toBe('Maré Studio')
+    expect(dados.telephone).toBe('+5547999518848')
+    expect(dados.areaServed.map((c) => c.name)).toContain('Joinville')
+    expect(dados).not.toHaveProperty('address')
+  })
+
+  test('o JSON não consegue fechar a tag script', () => {
+    const tags = tagsMeta({ ...metaDaRota('home'), dados: { x: '</script>' } })
+    expect(tags.match(/<\/script>/g)).toHaveLength(1)
+  })
+
+  test('página não encontrada fica fora do índice e sem canonical', () => {
+    const tags = tagsMeta(metaDaRota('nao-encontrada'))
+    expect(tags).toContain('<meta name="robots" content="noindex">')
+    expect(tags).not.toContain('rel="canonical"')
+    expect(tags).not.toContain('og:url')
   })
 })
