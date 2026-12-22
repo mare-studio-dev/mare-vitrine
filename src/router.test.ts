@@ -17,9 +17,10 @@ describe('rotas', () => {
     expect(router.currentRoute.value.fullPath).toBe('/modelos')
   })
 
-  test('caminho desconhecido volta para a home', async () => {
+  test('caminho desconhecido fica no endereço e mostra a página 404', async () => {
     await router.push('/nao-existe')
-    expect(router.currentRoute.value.fullPath).toBe('/')
+    expect(router.currentRoute.value.fullPath).toBe('/nao-existe')
+    expect(router.currentRoute.value.name).toBe('nao-encontrada')
   })
 
   test('na página do segmento, todo botão de WhatsApp usa a mensagem do segmento', async () => {
@@ -43,6 +44,20 @@ describe('SEO ao navegar', () => {
       config.segmentos[0].paginaSegmento.subtitulo,
     )
     expect(document.querySelector('meta[property="og:title"]')!.getAttribute('content')).toBe(document.title)
+  })
+})
+
+describe('SEO da página 404', () => {
+  test('entra com noindex e sem canonical, e sai limpo na próxima rota', async () => {
+    document.head.innerHTML = '<meta name="description" content="x">'
+    await router.push('/outra-que-nao-existe')
+    expect(document.querySelector('meta[name="robots"]')!.getAttribute('content')).toBe('noindex')
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull()
+    await router.push('/modelos')
+    expect(document.querySelector('meta[name="robots"]')).toBeNull()
+    expect(document.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(
+      'https://mare-studio.pages.dev/modelos/',
+    )
   })
 })
 

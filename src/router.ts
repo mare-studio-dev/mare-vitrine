@@ -22,7 +22,11 @@ const router = createRouter({
       component: () => import('./views/SegmentoView.vue'),
       props: true,
     },
-    { path: '/:caminho(.*)*', redirect: '/' },
+    {
+      path: '/:caminho(.*)*',
+      name: 'nao-encontrada',
+      component: () => import('./views/NaoEncontradaView.vue'),
+    },
   ],
   scrollBehavior(to, from, salvo) {
     if (salvo) return salvo
