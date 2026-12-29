@@ -14,6 +14,18 @@ export interface MetaPagina {
   dados?: object
 }
 
+/** Nome do site nos resultados do Google; sem isto ele pode mostrar o nome da hospedagem. */
+function dadosDoSite() {
+  const { seo, marca } = config
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: marca.nome,
+    alternateName: ['Mare Studio', new URL(seo.url).hostname],
+    url: `${seo.url}/`,
+  }
+}
+
 /** Negócio local que atende a região, sem endereço. */
 export function dadosEstruturados() {
   const { seo, marca, whatsapp, instagram } = config
@@ -49,7 +61,7 @@ export function metaDaRota(nome: string | undefined, slug?: string): MetaPagina 
   if (nome === 'nao-encontrada') {
     return { ...config.paginaNaoEncontrada.meta, naoIndexar: true }
   }
-  return { titulo: seo.titulo, descricao: seo.descricao, url: `${seo.url}/`, dados: dadosEstruturados() }
+  return { titulo: seo.titulo, descricao: seo.descricao, url: `${seo.url}/`, dados: [dadosDoSite(), dadosEstruturados()] }
 }
 
 const escapar = (texto: string) =>

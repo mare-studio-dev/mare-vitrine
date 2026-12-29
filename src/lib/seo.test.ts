@@ -102,3 +102,17 @@ describe('SEO local', () => {
     expect(tags).not.toContain('og:url')
   })
 })
+
+describe('nome do site no Google', () => {
+  test('a home declara WebSite com o nome do estúdio, sem isso o Google usou "Cloudflare"', () => {
+    const tags = tagsMeta(metaDaRota('home'))
+    const json = tags.match(/<script type="application\/ld\+json">(.*)<\/script>/)![1]
+    expect(JSON.parse(json)).toContainEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Maré Studio',
+      alternateName: ['Mare Studio', 'mare-studio.pages.dev'],
+      url: 'https://mare-studio.pages.dev/',
+    })
+  })
+})
